@@ -7,6 +7,7 @@ import { fmt } from '../lib/fmt';
 import { u } from '../lib/url';
 const A = CONTENT.about as any;
 const cards = (await getPosts()).filter((p) => p.data.card);
+const PB_COLORS = ['var(--sun)', 'var(--pink)', 'var(--sky)', '#9BE8CF', '#CFC3FF'];
 ---
 <Base title="About" description={SITE.description}>
   <div class="wrap">
@@ -39,10 +40,23 @@ const cards = (await getPosts()).filter((p) => p.data.card);
         </div></div>
       )}
 
-      {(A.skills || []).map((g: any) => (
-        <div class="fact"><p class="label">{g.group}</p><div class="pills">{g.items.map((s: string) => <span>{s}</span>)}</div></div>
-      ))}
     </div>
+
+    {(A.skills || []).length > 0 && (
+      <section class="section" aria-labelledby="skills-h">
+        <div class="section-head"><h2 id="skills-h">My toolbox <em>✦</em></h2></div>
+        <div class="pegboard">
+          {A.skills.map((g: any, gi: number) => (
+            <div class="pb-rail" style={`--c:${PB_COLORS[gi % PB_COLORS.length]}`}>
+              <span class="pb-label">{g.group}</span>
+              <ul class="pb-tags">
+                {g.items.map((s: string, i: number) => <li class="pb-tag" style={`--d:${-((gi * 3 + i) % 6) * 0.7}s`}><span>{s}</span></li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
 
     <section class="section">
       <div class="hi">

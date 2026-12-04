@@ -152,6 +152,23 @@ h1 em, h2 em { font-style: normal; color: var(--pink-ink); }
 .chip-links a { font-size: 14px; font-weight: 600; text-decoration: none; padding: 5px 13px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); transition: background .15s, transform .15s; }
 .chip-links a:hover { background: var(--sun); transform: rotate(-2deg); }
 
+/* skills: a workshop pegboard with tool tags on hooks */
+.pegboard {
+  display: grid; gap: 22px; padding: clamp(18px, 3vw, 26px) clamp(14px, 3vw, 22px) 26px; border: 2.5px solid var(--ink); border-radius: 22px; box-shadow: 6px 6px 0 var(--ink);
+  background-color: #D9B98C; background-image: radial-gradient(circle, #8C6A43 2.6px, transparent 3.2px); background-size: 22px 22px; background-position: 6px 6px;
+}
+.pb-rail { display: grid; gap: 2px; }
+.pb-label { justify-self: start; font-family: var(--display); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; padding: 3px 10px; background: var(--ink); color: var(--sun); border-radius: 4px; transform: rotate(-1deg); }
+.pb-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.pb-tag { position: relative; padding-top: 18px; transform-origin: 50% 4px; animation: pb-hang 4.5s ease-in-out infinite; animation-delay: var(--d); }
+.pb-tag::before { content: ""; position: absolute; top: 0; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #5E5E66; border: 2px solid var(--ink); }
+.pb-tag::after { content: ""; position: absolute; top: 6px; left: 50%; width: 2px; height: 14px; background: var(--ink); }
+.pb-tag span { position: relative; display: block; padding: 7px 12px 7px 20px; background: var(--c); border: 2px solid var(--ink); border-radius: 4px 10px 10px 4px; font-size: 14.5px; font-weight: 700; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); }
+.pb-tag span::before { content: ""; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #D9B98C; border: 1.5px solid var(--ink); }
+.pb-tag:hover { animation: pb-swing .9s ease-in-out; }
+@keyframes pb-hang { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes pb-swing { 30% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 100% { transform: rotate(0); } }
+
 /* projects as trading cards */
 .cards-hint { justify-self: end; margin-top: -14px; }
 @media (hover: hover) and (pointer: fine) { .cards-hint { display: none; } }
