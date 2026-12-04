@@ -1,7 +1,7 @@
 ---
 import Sparkle from '../../components/Sparkle.astro';
 import Base from '../../layouts/Base.astro';
-import PostRow from '../../components/PostRow.astro';
+import Clothesline from '../../components/Clothesline.astro';
 import { getPosts } from '../../lib/posts';
 import { TOPICS, topicKeys } from '../../lib/topics';
 import { u } from '../../lib/url';
@@ -23,7 +23,7 @@ const posts = (await getPosts()).filter((p) => p.data.topics.includes(topic));
       <p class="lede">{t.blurb}</p>
     </section>
     {posts.length > 0
-      ? <div class="rows">{posts.map((p) => <PostRow post={p} />)}</div>
+      ? <Clothesline posts={posts} />
       : <p class="lede">Nothing here yet. Something is definitely brewing. ✦</p>}
     <p style="margin-top:32px"><a class="link" href={u('/topics/')}>See all topics</a></p>
   </div>

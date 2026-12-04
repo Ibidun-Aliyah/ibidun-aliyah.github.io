@@ -113,8 +113,9 @@ const person = {
           b.addEventListener('click', function () {
             btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
             var k = b.getAttribute('data-filter');
-            document.querySelectorAll('.row[data-kind]').forEach(function (r) { r.hidden = k !== 'all' && r.getAttribute('data-kind') !== k; });
-            document.querySelectorAll('[data-year]').forEach(function (g) { g.hidden = !g.querySelector('.row:not([hidden])'); });
+            document.querySelectorAll('.postit[data-kind]').forEach(function (r) { r.hidden = k !== 'all' && r.getAttribute('data-kind') !== k; });
+            document.querySelectorAll('[data-line]').forEach(function (l) { l.hidden = !l.querySelector('.postit:not([hidden])'); });
+            document.querySelectorAll('[data-year]').forEach(function (g) { g.hidden = !g.querySelector('.postit:not([hidden])'); });
           });
         });
       })();

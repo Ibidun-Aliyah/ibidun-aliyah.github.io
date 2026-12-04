@@ -152,6 +152,39 @@ h1 em, h2 em { font-style: normal; color: var(--pink-ink); }
 .chip-links a { font-size: 14px; font-weight: 600; text-decoration: none; padding: 5px 13px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); transition: background .15s, transform .15s; }
 .chip-links a:hover { background: var(--sun); transform: rotate(-2deg); }
 
+/* posts as post-its on a washing line */
+.clothesline { display: grid; gap: 18px; }
+.line { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -8px; }
+.line::-webkit-scrollbar { display: none; }
+.track { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 34px); padding: 46px 14px 34px; min-width: 100%; }
+@media (max-width: 760px) { .track { grid-template-columns: repeat(3, 78vw); width: max-content; } }
+.string { position: absolute; left: 0; right: 0; top: 18px; width: 100%; height: 26px; overflow: visible; pointer-events: none; }
+.string path { fill: none; stroke: var(--ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.postit {
+  position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 240px; padding: 26px 22px 20px;
+  text-decoration: none; color: var(--ink); scroll-snap-align: center;
+  background: var(--sun); border-radius: 3px 3px 22px 3px;
+  box-shadow: 0 14px 20px -12px rgba(28, 18, 51, .45), inset 0 -18px 18px -18px rgba(28, 18, 51, .18);
+  transform-origin: 50% -26px; transform: rotate(var(--tilt));
+  animation: sway 5.5s ease-in-out infinite; animation-delay: var(--delay);
+  transition: box-shadow .2s;
+}
+.postit:nth-child(3n+3) { margin-top: 14px; }  /* the line sags in the middle */
+.postit.c0 { background: #FFE27A; } .postit.c1 { background: #FFC4DF; } .postit.c2 { background: #BFE6FF; } .postit.c3 { background: #C3F2DA; }
+.postit::after { content: ""; position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; border-radius: 0 0 22px 0; background: linear-gradient(135deg, transparent 50%, rgba(28, 18, 51, .12) 50%); }
+.postit:hover, .postit:focus-visible { animation: swing .9s ease-in-out; box-shadow: 0 20px 28px -12px rgba(28, 18, 51, .5); }
+.postit .peg { position: absolute; top: -40px; left: 50%; width: 22px; transform: translateX(-50%) rotate(calc(var(--tilt) * -1.5)); }
+.postit .peg svg { display: block; width: 100%; height: auto; overflow: visible; }
+.postit .peg rect { fill: var(--peg); stroke: var(--ink); stroke-width: 2; }
+.postit .peg .spring { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.postit .kind { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-ink); }
+.postit.c1 .kind { color: #A3155C; }
+.postit strong { font-family: var(--hand); font-weight: 400; font-size: clamp(25px, 2.4vw, 29px); line-height: 1.08; }
+.postit small { font-size: 15.5px; line-height: 1.42; color: #3E3554; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.postit time { margin-top: auto; font-size: 14px; font-weight: 600; color: #3E3554; }
+@keyframes sway { 0%, 100% { transform: rotate(var(--tilt)); } 50% { transform: rotate(calc(var(--tilt) * -0.6)); } }
+@keyframes swing { 0% { transform: rotate(var(--tilt)); } 30% { transform: rotate(-6deg); } 60% { transform: rotate(4deg); } 100% { transform: rotate(var(--tilt)); } }
+
 /* post rows (the log) */
 .rows { display: grid; }
 .row {

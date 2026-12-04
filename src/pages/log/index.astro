@@ -1,7 +1,7 @@
 ---
 import Sparkle from '../../components/Sparkle.astro';
 import Base from '../../layouts/Base.astro';
-import PostRow from '../../components/PostRow.astro';
+import Clothesline from '../../components/Clothesline.astro';
 import { getPosts } from '../../lib/posts';
 import { KINDS } from '../../lib/kinds';
 
@@ -24,7 +24,7 @@ const used = Object.entries(KINDS).filter(([k]) => posts.some((p) => p.data.kind
     {years.map((y) => (
       <section data-year={y} aria-label={`${y}`}>
         <h2 class="year">{y}</h2>
-        <div class="rows">{posts.filter((p) => p.data.date.getFullYear() === y).map((p) => <PostRow post={p} />)}</div>
+        <Clothesline posts={posts.filter((p) => p.data.date.getFullYear() === y)} />
       </section>
     ))}
   </div>

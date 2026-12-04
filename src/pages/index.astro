@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Gear from '../components/Gear.astro';
 import Sparkle from '../components/Sparkle.astro';
 import Bubbles from '../components/Bubbles.astro';
-import PostRow from '../components/PostRow.astro';
+import Clothesline from '../components/Clothesline.astro';
 import { getPosts } from '../lib/posts';
 import { SITE } from '../site.config';
 import { u } from '../lib/url';
@@ -78,7 +78,7 @@ const ticker = [...topics, ...topics];
         <h2 id="latest-h">Latest from the log <em>✦</em></h2>
         <a class="link" href={u('/log/')}>See everything</a>
       </div>
-      <div class="rows">{posts.map((p) => <PostRow post={p} />)}</div>
+      <Clothesline posts={posts} />
     </section>
 
     <section class="section" id="say-hi" aria-labelledby="hi-h">
