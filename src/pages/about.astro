@@ -109,7 +109,7 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
         var w = document.getElementById(id); if (!w) return;
         os.querySelectorAll('.os-icon').forEach(function (b) { b.classList.toggle('sel', b === btn); });
         if (!w.hidden) { front(w); return; }
-        if (!narrow()) { w.style.left = (130 + (count % 5) * 30) + 'px'; w.style.top = (44 + (count % 5) * 22) + 'px'; }
+        if (!narrow()) { var cols = Math.ceil(os.querySelectorAll('.os-icon').length / 3); w.style.left = (Math.min(cols * 114 + 30, os.clientWidth - 480) + (count % 5) * 30) + 'px'; w.style.top = (44 + (count % 5) * 22) + 'px'; }
         count++; w.hidden = false; front(w);
         var c = w.querySelector('[data-close]'); if (c) c.focus({ preventScroll: true });
       }
@@ -136,6 +136,8 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
           bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
         });
       });
+      // On wide screens, start with the first folder (Highlights) open so the desktop isn't empty.
+      if (!narrow()) { var first = os.querySelector('.os-icon[data-open]'); if (first) { var fw = document.getElementById(first.getAttribute('data-open')); var cols = Math.ceil(os.querySelectorAll('.os-icon').length / 3); fw.style.left = Math.min(cols * 114 + 40, os.clientWidth - 480) + 'px'; fw.style.top = '50px'; fw.hidden = false; front(fw); count++; first.classList.add('sel'); } }
       var clock = os.querySelector('[data-clock]');
       function tick() { try { clock.textContent = 'Lagos ' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit' }).format(new Date()); } catch (e) {} }
       tick(); setInterval(tick, 20000);
