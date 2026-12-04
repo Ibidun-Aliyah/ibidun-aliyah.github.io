@@ -4,6 +4,13 @@ description: "We built ArchRover, an autonomous rover for complex terrain, and p
 date: 2026-08-15
 kind: compete
 topics: ["robotics", "embedded"]
+card: true
+cardName: "ArchRover"
+cardText: "An autonomous rover with precision sensor integration, real-time motor control and obstacle navigation for complex terrain."
+badge: "3rd at WRO Nigeria"
+tech: ["Autonomous navigation", "Sensors", "Motor control"]
+icon: rover
+rare: true
 ---
 
 This year our team built **ArchRover**, an autonomous robotic rover, and placed **3rd nationally at the World Robot Olympiad (WRO) Nigeria 2026**, competing against top collegiate engineering and robotics teams.

@@ -12,13 +12,11 @@ import { TOPICS, topicKeys } from '../lib/topics';
 
 const posts = (await getPosts()).slice(0, 6);
 const topics = ['Robotics', 'Embedded systems', 'ESP32', 'Edge AI', 'Industrial automation', 'Sensors', 'Community', 'Lagos'];
-// Your projects. `post` is the file name of the post that tells the full story.
-const projects = [
-  { name: 'ArchRover', year: '2026', badge: '3rd at WRO Nigeria', text: 'An autonomous rover with precision sensor integration, real-time motor control and obstacle navigation for complex terrain.', tech: ['Autonomous navigation', 'Sensors', 'Motor control'], post: 'wro-nigeria-third-place', tone: 'sun', icon: 'rover', rare: true },
-  { name: 'EcoBreathe AI', year: '2026', badge: 'Kabista Hackathon', text: 'A smart environmental monitor that tracks local air pollution in real time with embedded gas sensors and predictive analytics.', tech: ['Gas sensors', 'Predictive analytics', 'IoT'], post: 'kabista-hackathon-eco-breathe-ai', tone: 'sky', icon: 'air' },
-  { name: 'FleetGuard', year: '2025', badge: 'Edge AI', text: 'Driver safety telematics on an ESP32 that detects risky driving, fatigue patterns and abnormal engine vibration.', tech: ['ESP32', 'GPS', 'MPU-6050'], post: 'fleetguard-edge-ai-driver-safety', tone: 'pink', icon: 'car' },
-  { name: 'PharmaLlama', year: '2025', badge: 'Llama 3 agent', text: 'An AI agent that turns complex prescriptions into plain-language guidance, dosage schedules and interaction alerts.', tech: ['Llama 3', 'Python', 'AI agents'], post: 'pharmallama-ai-patient-guidance', tone: 'mint', icon: 'pill' },
-];
+// Project cards come from posts with "Show this as a project card" switched on. Newest first.
+const projects = (await getPosts()).filter((p) => p.data.card).map((p) => ({
+  name: p.data.cardName || p.data.title, year: String(p.data.date.getFullYear()), badge: p.data.badge || '',
+  text: p.data.cardText || p.data.description, tech: p.data.tech, post: p.id, icon: p.data.icon, rare: p.data.rare,
+}));
 const ticker = [...topics, ...topics];
 ---
 <Base>

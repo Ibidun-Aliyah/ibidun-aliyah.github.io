@@ -4,6 +4,13 @@ description: "An ESP32-based telematics system that uses GPS and an MPU-6050 acc
 date: 2025-09-01
 kind: build
 topics: ["embedded", "ai-ml"]
+card: true
+cardName: "FleetGuard"
+cardText: "Driver safety telematics on an ESP32 that detects risky driving, fatigue patterns and abnormal engine vibration."
+badge: "Edge AI"
+tech: ["ESP32", "GPS", "MPU-6050"]
+icon: car
+rare: false
 ---
 
 **FleetGuard** is an **edge AI telematics and driver safety system** I developed in 2025.

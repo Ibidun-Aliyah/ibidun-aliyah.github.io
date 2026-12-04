@@ -13,6 +13,14 @@ const blog = defineCollection({
     topics: z.array(z.string()).default([]),
     cover: z.string().optional(),
     draft: z.boolean().default(false),
+    // Project card on the home page ("Things I've built"). Only used when card is true.
+    card: z.boolean().default(false),
+    cardName: z.string().optional(),
+    cardText: z.string().optional(),
+    badge: z.string().optional(),
+    tech: z.array(z.string()).default([]),
+    icon: z.string().default('spark'),
+    rare: z.boolean().default(false),
   }),
 });
 

@@ -4,6 +4,13 @@ description: "An AI agent powered by Llama 3 that converts complex prescription 
 date: 2025-06-01
 kind: build
 topics: ["ai-ml"]
+card: true
+cardName: "PharmaLlama"
+cardText: "An AI agent that turns complex prescriptions into plain-language guidance, dosage schedules and interaction alerts."
+badge: "Llama 3 agent"
+tech: ["Llama 3", "Python", "AI agents"]
+icon: pill
+rare: false
 ---
 
 **PharmaLlama** is an intelligent pharmaceutical CRM agent I designed in 2025, powered by **Llama 3**.

@@ -9,12 +9,14 @@ import '../styles/global.css';
 import { SITE } from '../site.config';
 import { KINDS } from '../lib/kinds';
 import { TOPICS } from '../lib/topics';
+import { CARD_ICONS } from '../lib/cards';
 import { u } from '../lib/url';
 const cfg = {
   repo: SITE.repo,
   siteUrl: new URL(u('/'), Astro.site).href,
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v.label])),
   topics: Object.fromEntries(Object.entries(TOPICS).map(([k, v]) => [k, v.label])),
+  icons: Object.fromEntries(Object.entries(CARD_ICONS).map(([k, v]) => [k, v.label])),
 };
 ---
 <!doctype html>
@@ -84,6 +86,9 @@ const cfg = {
     .ai-panel dd { margin: 0; font-weight: 600; }
     .ai-panel .preview { background: var(--card); min-height: 0; }
     .ai-panel .steps { font-size: 16px; }
+    .cardbox { display: grid; gap: 14px; padding: 16px; border-radius: 16px; border: 2px solid var(--ink); background: color-mix(in srgb, var(--sky) 30%, #fff); }
+    .cardbox .switch { background: #fff; }
+    .cardfields { display: grid; gap: 14px; }
     .confirm { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 600; }
   </style>
 </head>
@@ -210,6 +215,31 @@ const cfg = {
         <textarea id="f-body" placeholder="Tell the story. What did you make or do? How did it go? What did you learn?"></textarea>
         <div class="preview prose" id="preview" hidden></div>
       </div>
+      <div class="cardbox">
+        <label class="switch" for="f-card"><input type="checkbox" id="f-card" /> ✦ Show this as a project card in “Things I’ve built”</label>
+        <div class="cardfields" id="cardfields" hidden>
+          <div class="grid2">
+            <label class="f" for="f-card-name">Card name <small>Short, like “Follow Through”. Leave blank to use the title.</small>
+              <input type="text" id="f-card-name" maxlength="40" />
+            </label>
+            <label class="f" for="f-badge">Badge <small>A tiny label, like “Hackathon” or “Built for fun”.</small>
+              <input type="text" id="f-badge" maxlength="30" />
+            </label>
+          </div>
+          <label class="f" for="f-card-text">What it does, in one or two sentences <small>Shown on the back of the card. Leave blank to use the summary.</small>
+            <input type="text" id="f-card-text" maxlength="200" />
+          </label>
+          <div class="grid2">
+            <label class="f" for="f-tech">Tech used <small>Separate with commas, like “ESP32, Python, GPS”.</small>
+              <input type="text" id="f-tech" />
+            </label>
+            <label class="f" for="f-icon">Picture on the card
+              <select id="f-icon"></select>
+            </label>
+          </div>
+          <label class="switch" for="f-rare"><input type="checkbox" id="f-rare" /> Make it a ✦ Rare card (shiny, for your proudest wins)</label>
+        </div>
+      </div>
       <label class="switch" for="f-draft"><input type="checkbox" id="f-draft" /> Keep this hidden for now (draft)</label>
       <div class="row-actions">
         <button class="btn" type="button" id="save">Publish</button>
@@ -226,7 +256,8 @@ const cfg = {
   <script>
     import { marked } from 'marked';
 
-    type Post = { path: string; sha?: string; title: string; description: string; date: string; kind: string; topics: string[]; cover?: string; draft: boolean; body: string };
+    type Post = { path: string; sha?: string; title: string; description: string; date: string; kind: string; topics: string[]; cover?: string; draft: boolean; body: string;
+      card: boolean; cardName: string; cardText: string; badge: string; tech: string[]; icon: string; rare: boolean };
     const cfg = JSON.parse(document.getElementById('desk-cfg')!.textContent || '{}');
     const DEMO = (window as any).DESK_DEMO === true;
     const API = `https://api.github.com/repos/${cfg.repo.owner}/${cfg.repo.name}/contents/`;
@@ -276,12 +307,22 @@ const cfg = {
         path, sha, title: data.title || '', description: data.description || '', date: String(data.date || '').slice(0, 10),
         kind: data.kind || 'life', topics: Array.isArray(data.topics) ? data.topics : [], cover: data.cover || undefined,
         draft: data.draft === true, body: m ? text.slice(m[0].length).replace(/^\n+/, '') : text,
+        card: data.card === true, cardName: data.cardName || '', cardText: data.cardText || '', badge: data.badge || '',
+        tech: Array.isArray(data.tech) ? data.tech : [], icon: data.icon || 'spark', rare: data.rare === true,
       };
     }
     function serialise(p: Post) {
       const lines = ['---', `title: ${JSON.stringify(p.title)}`, `description: ${JSON.stringify(p.description)}`, `date: ${p.date}`, `kind: ${p.kind}`, `topics: ${JSON.stringify(p.topics)}`];
       if (p.cover) lines.push(`cover: ${JSON.stringify(p.cover)}`);
-      lines.push(`draft: ${p.draft}`, '---', '', p.body.trim(), '');
+      lines.push(`draft: ${p.draft}`);
+      if (p.card) {
+        lines.push('card: true');
+        if (p.cardName) lines.push(`cardName: ${JSON.stringify(p.cardName)}`);
+        if (p.cardText) lines.push(`cardText: ${JSON.stringify(p.cardText)}`);
+        if (p.badge) lines.push(`badge: ${JSON.stringify(p.badge)}`);
+        lines.push(`tech: ${JSON.stringify(p.tech)}`, `icon: ${p.icon}`, `rare: ${p.rare}`);
+      }
+      lines.push('---', '', p.body.trim(), '');
       return lines.join('\n');
     }
 
@@ -335,6 +376,12 @@ const cfg = {
       title: () => $<HTMLInputElement>('f-title'), desc: () => $<HTMLInputElement>('f-desc'), date: () => $<HTMLInputElement>('f-date'),
       kind: () => $<HTMLSelectElement>('f-kind'), body: () => $<HTMLTextAreaElement>('f-body'), draft: () => $<HTMLInputElement>('f-draft'),
     };
+    const C = {
+      card: () => $<HTMLInputElement>('f-card'), name: () => $<HTMLInputElement>('f-card-name'), text: () => $<HTMLInputElement>('f-card-text'),
+      badge: () => $<HTMLInputElement>('f-badge'), tech: () => $<HTMLInputElement>('f-tech'), icon: () => $<HTMLSelectElement>('f-icon'), rare: () => $<HTMLInputElement>('f-rare'),
+    };
+    C.icon().innerHTML = Object.entries(cfg.icons).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    C.card().addEventListener('change', () => { $('cardfields').hidden = !C.card().checked; });
     F.kind().innerHTML = Object.entries(cfg.kinds).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
     $('f-topics').innerHTML = Object.entries(cfg.topics).map(([k, v]) => `<label><input type="checkbox" value="${k}"> ${v}</label>`).join('');
 
@@ -346,10 +393,13 @@ const cfg = {
       if (path) img.src = dataUrl || localImages[path] || (cfg.siteUrl.replace(/\/$/, '') + path);
     }
     function openEditor(p: Post | null) {
-      current = p ? { ...p, topics: [...p.topics] } : { path: '', title: '', description: '', date: today(), kind: 'build', topics: [], draft: true, body: '' };
+      current = p ? { ...p, topics: [...p.topics], tech: [...p.tech] } : { path: '', title: '', description: '', date: today(), kind: 'build', topics: [], draft: true, body: '', card: false, cardName: '', cardText: '', badge: '', tech: [], icon: 'spark', rare: false };
       $('editor-title').textContent = p ? 'Edit post' : 'New post';
       F.title().value = current.title; F.desc().value = current.description; F.date().value = current.date;
       F.kind().value = current.kind; F.body().value = current.body; F.draft().checked = current.draft;
+      C.card().checked = current.card; C.name().value = current.cardName; C.text().value = current.cardText; C.badge().value = current.badge;
+      C.tech().value = current.tech.join(', '); C.icon().value = cfg.icons[current.icon] ? current.icon : 'spark'; C.rare().checked = current.rare;
+      $('cardfields').hidden = !current.card;
       document.querySelectorAll<HTMLInputElement>('#f-topics input').forEach((c) => (c.checked = current!.topics.includes(c.value)));
       setCover(current.cover);
       showTab('write'); updateSaveLabel();
@@ -413,6 +463,8 @@ const cfg = {
       const p: Post = {
         ...current, title: F.title().value.trim(), description: F.desc().value.trim(), date: F.date().value || today(),
         kind: F.kind().value, body: F.body().value, draft: F.draft().checked,
+        card: C.card().checked, cardName: C.name().value.trim(), cardText: C.text().value.trim(), badge: C.badge().value.trim(),
+        tech: C.tech().value.split(',').map((t) => t.trim()).filter(Boolean), icon: C.icon().value, rare: C.rare().checked,
         topics: [...document.querySelectorAll<HTMLInputElement>('#f-topics input:checked')].map((c) => c.value),
       };
       if (!p.title) { toast('Give your post a title first.'); F.title().focus(); return; }

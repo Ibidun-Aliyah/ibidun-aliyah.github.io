@@ -4,6 +4,13 @@ description: "At the Kabista Hackathon I prototyped EcoBreathe AI, a smart envir
 date: 2026-02-15
 kind: build
 topics: ["embedded", "ai-ml"]
+card: true
+cardName: "EcoBreathe AI"
+cardText: "A smart environmental monitor that tracks local air pollution in real time with embedded gas sensors and predictive analytics."
+badge: "Kabista Hackathon"
+tech: ["Gas sensors", "Predictive analytics", "IoT"]
+icon: air
+rare: false
 ---
 
 In February 2026 I took part in the **Kabista Hackathon** and prototyped **EcoBreathe AI**.

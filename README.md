@@ -19,6 +19,10 @@ into a neat post (title, summary, headings, topics) and shows you the result fir
 "Only use the text" keeps your title and topics, "Keep mine" throws it away. It needs a free Gemini key from
 aistudio.google.com/apikey (no card needed), saved only on your device.
 
+**Project cards:** switch on "Show this as a project card" to put the post in "Things I've built" on the
+home page as a flip-over trading card. Add a short name, a badge, the tech used and a picture.
+"Rare" makes it shiny, so save that for your proudest wins. Newest cards come first.
+
 **Photos:** "Add cover photo" for the top of the post, or "Add photo here" to drop one into the text.
 Big photos are shrunk automatically.
 
