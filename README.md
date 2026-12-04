@@ -1,0 +1,44 @@
+# My site: how to use it
+
+## Your posting page ("Aliyah's desk")
+
+Go to **https://ibidun-aliyah.github.io/admin/**.
+It isn't linked anywhere, Google is told not to list it, and it only works on devices you've connected.
+Bookmark it.
+
+**First time on a device:** follow the steps on the page to make a GitHub key (pick the **ibidun-aliyah.github.io** repo; it only lets the page
+edit that one repo), paste it in, and press Connect. Do this on your own phone and laptop only,
+never on a shared computer. "Disconnect this device" removes the key.
+
+**Writing a post:** New post → title, one-line summary, date, type, topics → write → Publish.
+"Keep this hidden for now" saves it as a draft that only you can see.
+Posting something from the past? Set the date to when it happened.
+
+**Photos:** "Add cover photo" for the top of the post, or "Add photo here" to drop one into the text.
+Big photos are shrunk automatically.
+
+The public site updates about a minute after you press Publish.
+Every post has a **Share on LinkedIn** button at the bottom.
+
+## Topics
+
+Topic pages (AI & ML, Robotics, Embedded & IoT, Industry, Community, For fun) live in
+`src/lib/topics.ts`. Add a line there to create a new topic. It shows up on the site
+and as a tick box on your posting page.
+
+## Get on Google (free)
+
+1. Go to https://search.google.com/search-console and add your site's address.
+2. Choose "HTML tag", copy only the `content="..."` value into `googleVerification`
+   in `src/site.config.ts`, wait a minute, then press Verify.
+3. Under "Sitemaps", submit `sitemap-index.xml`.
+4. Put your site link on LinkedIn, Instagram and your GitHub profile.
+
+## Note
+
+The repo is public, so hidden drafts don't appear on the website but can still be read on GitHub.
+
+## How publishing works
+
+The `source` branch holds the site and your posts. Every change there rebuilds the site
+and publishes it to the `main` branch, which is what GitHub Pages shows. Don't edit `main` by hand.
