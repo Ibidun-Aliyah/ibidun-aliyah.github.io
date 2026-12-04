@@ -74,6 +74,16 @@ const cfg = {
     .preview.prose { max-width: none; padding-block: 18px; }
     .toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; background: var(--ink); color: var(--paper); font-weight: 600; padding: 12px 20px; border-radius: 999px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); max-width: calc(100vw - 32px); text-align: center; }
     .demo-banner { background: var(--sun); border: 2px solid var(--ink); border-radius: 14px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
+    .ai-bar { display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; padding: 14px 16px; border-radius: 16px; background: var(--sun-soft); border: 2px dashed var(--ink); }
+    .ai-bar .hint { flex: 1; min-width: 200px; }
+    .btn.ai { background: var(--pink); }
+    .ai-panel { display: grid; gap: 14px; padding: 18px; border-radius: 18px; border: 2.5px solid var(--ink); background: var(--pink-soft); }
+    .ai-panel h3 { font-size: 22px; }
+    .ai-panel dl { margin: 0; display: grid; gap: 10px; }
+    .ai-panel dt { font-weight: 700; font-size: 14px; color: var(--muted); }
+    .ai-panel dd { margin: 0; font-weight: 600; }
+    .ai-panel .preview { background: var(--card); min-height: 0; }
+    .ai-panel .steps { font-size: 16px; }
     .confirm { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 600; }
   </style>
 </head>
@@ -149,6 +159,41 @@ const cfg = {
           <input type="file" id="cover-file" accept="image/*" hidden />
         </div>
       </div>
+      <div class="ai-bar">
+        <button class="btn ai" type="button" id="ai-btn">✦ Tidy it up with AI</button>
+        <span class="hint">Dump messy notes in the box below, then tap this. AI turns them into a neat post with a title, summary, headings and topics. You check it before anything changes.</span>
+      </div>
+
+      <div class="ai-panel" id="ai-key-panel" hidden>
+        <h3>Add your Claude key (one time per device)</h3>
+        <p class="hint" style="margin:0;font-size:16px">The tidy-up runs on Claude through Anthropic’s API. It’s pay-as-you-go: roughly 3–5 US cents per tidy-up.</p>
+        <ol class="steps">
+          <li>Go to <a class="link" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com → API keys</a> and sign up or log in.</li>
+          <li>Under <b>Billing</b>, add a little credit ($5 lasts a long time).</li>
+          <li>Click <b>Create key</b>, name it <b>My site posting</b>, and copy it.</li>
+          <li>Paste it below. It’s saved only in this browser.</li>
+        </ol>
+        <label class="f" for="ai-key">Claude key
+          <input type="password" id="ai-key" autocomplete="off" placeholder="sk-ant-..." />
+        </label>
+        <div class="row-actions"><button class="btn" type="button" id="ai-key-save">Save key and tidy up</button><button class="tabbtn" type="button" id="ai-key-cancel">Not now</button></div>
+      </div>
+
+      <div class="ai-panel" id="ai-review" hidden>
+        <h3>✦ Here’s the tidied version</h3>
+        <dl>
+          <div><dt>Title</dt><dd id="ai-title"></dd></div>
+          <div><dt>One-line summary</dt><dd id="ai-desc"></dd></div>
+          <div><dt>Type and topics</dt><dd id="ai-meta"></dd></div>
+        </dl>
+        <div class="preview prose" id="ai-preview"></div>
+        <div class="row-actions">
+          <button class="btn" type="button" id="ai-use">Use this</button>
+          <button class="btn ghost" type="button" id="ai-use-text">Only use the text</button>
+          <button class="tabbtn" type="button" id="ai-discard">Keep mine</button>
+        </div>
+      </div>
+
       <div style="display:grid;gap:8px">
         <div class="row-actions" style="justify-content:space-between">
           <span style="font-weight:700">Your post</span>
@@ -181,6 +226,7 @@ const cfg = {
 
   <script>
     import { marked } from 'marked';
+    import Anthropic from '@anthropic-ai/sdk';
 
     type Post = { path: string; sha?: string; title: string; description: string; date: string; kind: string; topics: string[]; cover?: string; draft: boolean; body: string };
     const cfg = JSON.parse(document.getElementById('desk-cfg')!.textContent || '{}');
@@ -310,6 +356,7 @@ const cfg = {
       setCover(current.cover);
       showTab('write'); updateSaveLabel();
       $('delete-row').hidden = !p; $('delete-confirm').hidden = true; $('delete').hidden = false;
+      $('ai-review').hidden = true; $('ai-key-panel').hidden = true; tidy = null;
       show('editor'); window.scrollTo(0, 0); F.title().focus();
     }
     function updateSaveLabel() {
@@ -402,6 +449,115 @@ const cfg = {
       } catch (err: any) { toast(err.message); }
     });
 
+    // ---------- AI tidy-up ----------
+    type Tidy = { title: string; description: string; kind: string; topics: string[]; body: string };
+    const TIDY_SCHEMA = {
+      type: 'object',
+      additionalProperties: false,
+      required: ['title', 'description', 'kind', 'topics', 'body'],
+      properties: {
+        title: { type: 'string', description: 'A clear, specific post title. Include the project or event name when there is one.' },
+        description: { type: 'string', description: 'One sentence, at most 155 characters, saying what this post is about. Shown in Google results.' },
+        kind: { type: 'string', enum: Object.keys(cfg.kinds) },
+        topics: { type: 'array', items: { type: 'string', enum: Object.keys(cfg.topics) } },
+        body: { type: 'string', description: 'The post in Markdown.' },
+      },
+    };
+    const TIDY_SYSTEM = `You help Aliyah Ibidun, a fourth-year Mechatronics Engineering student in Lagos, Nigeria, turn her rough notes into posts for her personal portfolio log. Recruiters, event organisers and fellow students read it.
+
+Turn her notes into a well-structured post:
+- Keep her voice: warm, upbeat, first person, plain words. It should still sound like her, just tidier.
+- Use only facts that are in her notes. Never invent numbers, dates, names, results, technologies or outcomes. If something is unclear, leave it out rather than guess.
+- Fix spelling and grammar, using British spelling.
+- Structure it in Markdown: a short opening paragraph, then "## " section headings where they help (for example what it is, how it works, what I learned). Use "- " bullet lists for lists and **bold** for the key facts. No top-level "# " heading, since the title is shown separately.
+- Keep any Markdown image lines such as ![...](/images/...) exactly as written, in a sensible place.
+- Length: as long as her notes support and no longer. Don't pad.
+- Pick the post type and every topic that fits from the allowed values.`;
+
+    let aiKey = store.get('desk-claude-key') || '';
+    let tidy: Tidy | null = null;
+
+    function currentDraft() {
+      const topics = [...document.querySelectorAll<HTMLInputElement>('#f-topics input:checked')].map((c) => c.value);
+      return [
+        F.title().value.trim() && `Title so far: ${F.title().value.trim()}`,
+        F.desc().value.trim() && `Summary so far: ${F.desc().value.trim()}`,
+        F.date().value && `Date it happened: ${F.date().value}`,
+        topics.length && `Topics she picked: ${topics.join(', ')}`,
+        `Her notes:\n${F.body().value.trim()}`,
+      ].filter(Boolean).join('\n\n');
+    }
+
+    async function runTidy() {
+      if (!F.body().value.trim()) { toast('Write some notes in the post box first, even messy ones.'); F.body().focus(); return; }
+      if (!aiKey && !DEMO) { $('ai-key-panel').hidden = false; $<HTMLInputElement>('ai-key').focus(); return; }
+      const btn = $<HTMLButtonElement>('ai-btn'); btn.disabled = true; btn.textContent = '✦ Tidying…';
+      $('ai-review').hidden = true;
+      try {
+        if (DEMO) { await new Promise((r) => setTimeout(r, 900)); tidy = (window as any).DESK_TIDY_SAMPLE; }
+        else {
+          const client = new Anthropic({ apiKey: aiKey, dangerouslyAllowBrowser: true });
+          const res = await client.beta.messages.create({
+            model: 'claude-opus-5-5',
+            max_tokens: 16000,
+            betas: ['server-side-fallback-2026-07-01'],
+            fallbacks: 'default',
+            output_config: { effort: 'low', format: { type: 'json_schema', schema: TIDY_SCHEMA } } as any,
+            system: TIDY_SYSTEM,
+            messages: [{ role: 'user', content: currentDraft() }],
+          });
+          if (res.stop_reason === 'refusal') { toast('The AI couldn’t tidy this one. Try rewording your notes a little.'); return; }
+          if (res.stop_reason === 'max_tokens') { toast('Your notes are very long. Try tidying them in two parts.'); return; }
+          const text = res.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
+          tidy = JSON.parse(text) as Tidy;
+        }
+        showTidy(tidy!);
+      } catch (err: any) {
+        if (err instanceof Anthropic.AuthenticationError) { store.del('desk-claude-key'); aiKey = ''; toast('That Claude key didn’t work. Paste it again.'); $('ai-key-panel').hidden = false; }
+        else if (err instanceof Anthropic.PermissionDeniedError) toast('Your Claude account can’t use this yet. Check you’ve added credit under Billing.');
+        else if (err instanceof Anthropic.RateLimitError) toast('Too many tidy-ups at once. Wait a minute and try again.');
+        else if (err instanceof Anthropic.BadRequestError && /credit/i.test(err.message)) toast('Your Claude credit has run out. Top up under Billing on platform.claude.com.');
+        else if (err instanceof Anthropic.APIError) toast(`The AI service had a problem (error ${err.status}). Try again in a moment.`);
+        else if (err instanceof SyntaxError) toast('The AI sent back something odd. Try again.');
+        else toast('Couldn’t reach the AI. Check your internet and try again.');
+      } finally { btn.disabled = false; btn.textContent = '✦ Tidy it up with AI'; }
+    }
+
+    function showTidy(t: Tidy) {
+      $('ai-title').textContent = t.title;
+      $('ai-desc').textContent = t.description;
+      $('ai-meta').textContent = `${cfg.kinds[t.kind] || t.kind}${t.topics.length ? ' · ' + t.topics.map((x) => cfg.topics[x] || x).join(', ') : ''}`;
+      let html = marked.parse(t.body) as string;
+      for (const [path, data] of Object.entries(localImages)) html = html.split(`src="${path}"`).join(`src="${data}"`);
+      $('ai-preview').innerHTML = html;
+      $('ai-review').hidden = false;
+      $('ai-review').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function applyTidy(all: boolean) {
+      if (!tidy) return;
+      F.body().value = tidy.body;
+      if (all) {
+        F.title().value = tidy.title; F.desc().value = tidy.description;
+        if (cfg.kinds[tidy.kind]) F.kind().value = tidy.kind;
+        document.querySelectorAll<HTMLInputElement>('#f-topics input').forEach((c) => (c.checked = tidy!.topics.includes(c.value)));
+      }
+      $('ai-review').hidden = true; tidy = null; showTab('write');
+      toast('Done ✦ Read it over, then save when you’re happy.');
+    }
+
+    $('ai-btn').addEventListener('click', runTidy);
+    $('ai-use').addEventListener('click', () => applyTidy(true));
+    $('ai-use-text').addEventListener('click', () => applyTidy(false));
+    $('ai-discard').addEventListener('click', () => { $('ai-review').hidden = true; tidy = null; });
+    $('ai-key-cancel').addEventListener('click', () => { $('ai-key-panel').hidden = true; });
+    $('ai-key-save').addEventListener('click', () => {
+      const k = $<HTMLInputElement>('ai-key').value.trim();
+      if (!k) { toast('Paste your Claude key first.'); return; }
+      aiKey = k; store.set('desk-claude-key', k); $('ai-key-panel').hidden = true; $<HTMLInputElement>('ai-key').value = '';
+      runTidy();
+    });
+
     // ---------- screens ----------
     function show(which: 'setup' | 'list' | 'editor') {
       (['setup', 'list', 'editor'] as const).forEach((s) => ($(s).hidden = s !== which));
@@ -416,7 +572,7 @@ const cfg = {
       try { await loadPosts(); store.set('desk-token', token); $('setup-msg').textContent = ''; show('list'); toast('Connected ✦ This device can post now.'); }
       catch (err: any) { $('setup-msg').textContent = err.message; token = ''; }
     });
-    $('logout').addEventListener('click', () => { store.del('desk-token'); token = ''; ($('token') as HTMLInputElement).value = ''; show('setup'); toast('This device is disconnected.'); });
+    $('logout').addEventListener('click', () => { store.del('desk-token'); store.del('desk-claude-key'); aiKey = ''; token = ''; ($('token') as HTMLInputElement).value = ''; show('setup'); toast('This device is disconnected.'); });
 
     (async function start() {
       if (DEMO) { $('demo-banner').hidden = false; show('list'); await loadPosts(); return; }

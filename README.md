@@ -14,6 +14,11 @@ never on a shared computer. "Disconnect this device" removes the key.
 "Keep this hidden for now" saves it as a draft that only you can see.
 Posting something from the past? Set the date to when it happened.
 
+**✦ Tidy it up with AI:** write rough notes in the post box and tap the pink button. Claude turns them
+into a neat post (title, summary, headings, topics) and shows you the result first. "Use this" fills it all in,
+"Only use the text" keeps your title and topics, "Keep mine" throws it away. It needs a Claude key from
+platform.claude.com (pay-as-you-go, about 3–5 US cents per tidy-up), saved only on your device.
+
 **Photos:** "Add cover photo" for the top of the post, or "Add photo here" to drop one into the text.
 Big photos are shrunk automatically.
 
