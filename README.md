@@ -29,6 +29,13 @@ Big photos are shrunk automatically.
 The public site updates about a minute after you press Publish.
 Every post has a **Share on LinkedIn** button at the bottom.
 
+## Edit my site
+
+On your posting page, tap **Edit my site** to change any words on your home page and About page:
+your year, headline, intro, the big number stickers, the moving pink strip, About sections, skills,
+your links and what Google shows. Put *stars* around words to make them pink and ==double equals==
+for the yellow highlighter. Nothing changes until you press **Save changes**.
+
 ## Topics
 
 Topic pages (AI & ML, Robotics, Embedded & IoT, Industry, Community, For fun) live in

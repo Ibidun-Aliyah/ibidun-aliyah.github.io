@@ -1,0 +1,177 @@
+{
+  "profile": {
+    "name": "Aliyah Ibidun",
+    "fullName": "Aliyah Ibidun Ibiwunmi",
+    "title": "Aliyah Ibidun · Mechatronics Engineer in the making",
+    "description": "Aliyah Ibidun is a fourth-year Mechatronics Engineering student at LASUSTECH, Lagos, building robots, embedded systems and AI projects. 3rd place at WRO Nigeria 2026 with ArchRover, former Olam Agri engineering intern.",
+    "email": "aliyahibidun@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/AliyahIbidun",
+    "github": "https://github.com/ibidun-aliyah",
+    "instagram": ""
+  },
+  "home": {
+    "kicker": "Mechatronics Engineering · LASUSTECH, Lagos",
+    "headline": "I build little *robots* for ==big human problems.==",
+    "intro": "I’m Aliyah, a fourth-year Mechatronics Engineering student working where mechanical, electrical and software systems meet: robots, embedded systems and AI. This is my log of everything I build, compete in, learn and organise.",
+    "startHere": "← start here! ✦",
+    "ticker": [
+      "Robotics",
+      "Embedded systems",
+      "ESP32",
+      "Edge AI",
+      "Industrial automation",
+      "Sensors",
+      "Community",
+      "Lagos"
+    ],
+    "stats": [
+      {
+        "big": "3rd",
+        "text": "nationally at the World Robot Olympiad (WRO) Nigeria 2026 with ArchRover"
+      },
+      {
+        "big": "4.31",
+        "text": "CGPA out of 5 in Mechatronics Engineering at LASUSTECH"
+      },
+      {
+        "big": "250+",
+        "text": "students reached through robotics and AI workshops as RAIN-INN campus lead"
+      }
+    ],
+    "projectsTitle": "Things I’ve built",
+    "contactLabel": "Open to internships, collaborations and projects",
+    "contactHeadline": "Let’s build something."
+  },
+  "about": {
+    "headline": "Engineering is a tool for solving *human problems.*",
+    "intro": "I’m Aliyah Ibidun Ibiwunmi, a fourth-year Mechatronics Engineering student at LASUSTECH in Lagos. I work on robotics, embedded systems, industrial automation and hardware prototyping, and I’m most interested in practical engineering solutions where mechanical, electrical and software systems meet. I also love building the communities around tech, not just the tech.",
+    "sections": [
+      {
+        "label": "Highlights",
+        "items": [
+          {
+            "title": "3rd place nationally, WRO Nigeria 2026",
+            "detail": "World Robot Olympiad, with our autonomous rover ArchRover"
+          },
+          {
+            "title": "Engineering Intern, Olam Agri",
+            "detail": "Industrial automation, SCADA/HMI and equipment troubleshooting · Aug to Oct 2026"
+          },
+          {
+            "title": "Certified AI developer",
+            "detail": "AI development training, Robotics and Artificial Intelligence Nigeria (RAIN) · Dec 2025, plus competition finalist"
+          },
+          {
+            "title": "250+ students reached",
+            "detail": "Robotics and AI workshops and events as RAIN-INN campus lead"
+          }
+        ]
+      },
+      {
+        "label": "Education",
+        "items": [
+          {
+            "title": "B.Eng. Mechatronics Engineering",
+            "detail": "Lagos State University of Science and Technology (LASUSTECH) · 2023 to present"
+          }
+        ],
+        "text": "CGPA 4.31 / 5.00. Field experience through the Student Work Experience Program (SWEP) across the Agricultural, Chemical and Civil Engineering departments."
+      },
+      {
+        "label": "Experience",
+        "items": [
+          {
+            "title": "Engineering Intern, Olam Agri",
+            "detail": "Lagos · Aug 2026 to Oct 2026"
+          }
+        ],
+        "bullets": [
+          "Industrial exposure to automated manufacturing: material handling, mixing, extrusion, drying and packaging, with SCADA/HMI-based monitoring and control",
+          "Troubleshot equipment faults involving pressure sensors, reed switches, cutting motor bearings and electrical components across production lines",
+          "Led a four-member team on a technical survey of silo motor operations and SCADA monitoring, proposing preventive maintenance checklists"
+        ]
+      },
+      {
+        "label": "Leadership",
+        "items": [
+          {
+            "title": "Campus Lead, Robotics and Artificial Intelligence Innovators Network (RAIN-INN)",
+            "detail": "2025 to 2026. Scaled robotics and AI engagement to 250+ students and designed a beginner AI/ML workshop series open to all departments."
+          },
+          {
+            "title": "Assistant General Secretary, NAMTES",
+            "detail": "National Association of Mechatronics Engineering Students · May 2025 to present. Core organiser for HOD’s Cup and Departmental Day, and support for a national student body."
+          }
+        ]
+      },
+      {
+        "label": "Volunteering",
+        "items": [
+          {
+            "title": "Ikorodu Tech Community",
+            "detail": "Partnerships & Sponsorships Team · 2025 to present. Partner relations, sponsors and venues for regional tech events."
+          },
+          {
+            "title": "Web3 LASUSTECH",
+            "detail": "Events & Community Outreach Lead · 2025 to present. Campus workshops, onboarding sessions and meetups that grew active participation by 45%."
+          }
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "group": "Hardware & embedded",
+        "items": [
+          "ESP32",
+          "MPU-6050",
+          "GPS modules",
+          "Sensor integration",
+          "Microcontroller interfacing",
+          "SCADA/HMI"
+        ]
+      },
+      {
+        "group": "Programming",
+        "items": [
+          "Python",
+          "C++",
+          "SQL",
+          "MATLAB",
+          "Three.js",
+          "Git/GitHub",
+          "VS Code"
+        ]
+      },
+      {
+        "group": "CAD & 3D",
+        "items": [
+          "Autodesk Fusion",
+          "OpenSCAD",
+          "EasyEDA",
+          "Programmatic 3D modelling"
+        ]
+      },
+      {
+        "group": "AI & data",
+        "items": [
+          "PyTorch",
+          "scikit-learn",
+          "Pandas",
+          "Llama 3",
+          "Predictive analytics",
+          "Edge AI"
+        ]
+      },
+      {
+        "group": "People",
+        "items": [
+          "Technical event management",
+          "Sponsor outreach",
+          "Cross-functional teams",
+          "Student mentorship"
+        ]
+      }
+    ],
+    "contactLabel": "Open to internships, collaborations and projects"
+  }
+}

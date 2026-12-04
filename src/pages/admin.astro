@@ -89,6 +89,17 @@ const cfg = {
     .cardbox { display: grid; gap: 14px; padding: 16px; border-radius: 16px; border: 2px solid var(--ink); background: color-mix(in srgb, var(--sky) 30%, #fff); }
     .cardbox .switch { background: #fff; }
     .cardfields { display: grid; gap: 14px; }
+    .site-sec { display: grid; gap: 16px; padding-top: 6px; }
+    .site-sec + .site-sec { border-top: 2px dashed var(--rule); padding-top: 22px; }
+    .site-sec h3 { font-size: 24px; }
+    .glist { display: grid; gap: 12px; }
+    .gbox { display: grid; gap: 12px; padding: 14px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); }
+    .gbox-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .gbox-head b { font-size: 15px; }
+    .gbox-head span { display: flex; gap: 6px; }
+    .gbox-head button { font: 700 14px var(--body); background: var(--card); border: 2px solid var(--ink); border-radius: 8px; padding: 3px 9px; cursor: pointer; }
+    .gbox-head button:hover { background: var(--sun-soft); }
+    .site-save { position: sticky; bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: flex; gap: 12px 18px; align-items: center; flex-wrap: wrap; padding: 12px 16px; background: var(--card); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); z-index: 5; }
     .confirm { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 600; }
   </style>
 </head>
@@ -128,9 +139,24 @@ const cfg = {
     <section class="panel" id="list" hidden>
       <div class="row-actions" style="justify-content:space-between">
         <h2>My posts</h2>
-        <button class="btn" type="button" id="new-post">✦ New post</button>
+        <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="edit-site">Edit my site</button><button class="btn" type="button" id="new-post">✦ New post</button></span>
       </div>
       <div class="postlist" id="posts"><p class="hint">Loading your posts…</p></div>
+    </section>
+
+    <!-- 2b. Edit my site -->
+    <section class="panel" id="site" hidden>
+      <div class="row-actions" style="justify-content:space-between">
+        <h2>Edit my site</h2>
+        <button class="tabbtn" type="button" id="site-back">← Back to my posts</button>
+      </div>
+      <p class="hint" style="margin:0;font-size:16px">Change any words on your home page and About page here: your year, your headline, the big numbers, your skills, your links. Nothing changes until you press Save.</p>
+      <div id="site-form"><p class="hint">Loading your site…</p></div>
+      <div class="site-save">
+        <button class="btn" type="button" id="site-save">Save changes</button>
+        <button class="tabbtn" type="button" id="site-reset">Undo my changes</button>
+        <span class="hint">Live about a minute after saving.</span>
+      </div>
     </section>
 
     <!-- 3. Write / edit -->
@@ -643,9 +669,142 @@ Turn her notes into a well-structured post:
       runTidy();
     });
 
+    // ---------- edit my site ----------
+    const FMT_HINT = 'Put *stars* around words to make them pink, and ==double equals== around words for the yellow highlighter.';
+    type FieldSpec = { path?: string[]; key?: string; label: string; type: 'text' | 'textarea' | 'lines' | 'pairs' | 'group'; hint?: string; item?: FieldSpec[]; blank?: any; add?: string };
+    const SPEC: { title: string; fields: FieldSpec[] }[] = [
+      { title: 'Home page', fields: [
+        { path: ['home', 'kicker'], label: 'Small line above your headline', type: 'text' },
+        { path: ['home', 'headline'], label: 'Big headline', type: 'text', hint: FMT_HINT },
+        { path: ['home', 'intro'], label: 'Intro paragraph', type: 'textarea', hint: 'Your year lives here, like “fourth-year”.' },
+        { path: ['home', 'startHere'], label: 'Handwritten note next to the button', type: 'text', hint: 'Leave empty to hide it.' },
+        { path: ['home', 'stats'], label: 'Big number stickers', type: 'group', hint: 'Three look best.', add: '+ Add a sticker', blank: { big: '', text: '' },
+          item: [{ key: 'big', label: 'Number or word', type: 'text' }, { key: 'text', label: 'What it means', type: 'text' }] },
+        { path: ['home', 'ticker'], label: 'Words in the moving pink strip', type: 'lines', hint: 'One per line.' },
+        { path: ['home', 'projectsTitle'], label: 'Heading above your project cards', type: 'text' },
+        { path: ['home', 'contactLabel'], label: 'Small line in the yellow contact box', type: 'text' },
+        { path: ['home', 'contactHeadline'], label: 'Contact box headline', type: 'text' },
+      ] },
+      { title: 'About page', fields: [
+        { path: ['about', 'headline'], label: 'Big headline', type: 'text', hint: FMT_HINT },
+        { path: ['about', 'intro'], label: 'Intro paragraph', type: 'textarea' },
+        { path: ['about', 'sections'], label: 'Sections', type: 'group', hint: 'Highlights, Education, Experience and so on. Use the arrows to reorder. (Projects are added automatically from your project cards.)', add: '+ Add a section', blank: { label: 'New section', items: [], text: '', bullets: [] },
+          item: [
+            { key: 'label', label: 'Section name', type: 'text' },
+            { key: 'items', label: 'Entries', type: 'pairs', hint: 'One per line, as: Title | details' },
+            { key: 'text', label: 'Paragraph (optional)', type: 'textarea' },
+            { key: 'bullets', label: 'Bullet points (optional)', type: 'lines', hint: 'One per line.' },
+          ] },
+        { path: ['about', 'skills'], label: 'Skills', type: 'group', add: '+ Add a skill group', blank: { group: 'New group', items: [] },
+          item: [{ key: 'group', label: 'Group name', type: 'text' }, { key: 'items', label: 'Skills', type: 'lines', hint: 'One per line.' }] },
+        { path: ['about', 'contactLabel'], label: 'Line in the contact box', type: 'text' },
+      ] },
+      { title: 'Your details', fields: [
+        { path: ['profile', 'name'], label: 'Your name', type: 'text', hint: 'Shown at the top of every page.' },
+        { path: ['profile', 'fullName'], label: 'Full name', type: 'text' },
+        { path: ['profile', 'title'], label: 'Browser tab title for your home page', type: 'text' },
+        { path: ['profile', 'description'], label: 'What Google shows under your site', type: 'textarea', hint: 'One or two sentences.' },
+        { path: ['profile', 'email'], label: 'Email', type: 'text' },
+        { path: ['profile', 'linkedin'], label: 'LinkedIn link', type: 'text' },
+        { path: ['profile', 'github'], label: 'GitHub link', type: 'text' },
+        { path: ['profile', 'instagram'], label: 'Instagram link', type: 'text', hint: 'Leave empty to hide it.' },
+      ] },
+    ];
+    let siteData: any = null, siteOriginal = '', siteSha = '', fid = 0;
+
+    function getIn(o: any, p: string[]) { return p.reduce((a, k) => (a == null ? a : a[k]), o); }
+    function setIn(o: any, p: string[], v: any) { let a = o; p.slice(0, -1).forEach((k) => (a = a[k] ??= {})); a[p[p.length - 1]] = v; }
+
+    function fieldEl(spec: FieldSpec, get: () => any, set: (v: any) => void): HTMLElement {
+      const id = `sf-${fid++}`;
+      if (spec.type === 'group') {
+        const wrap = document.createElement('div'); wrap.className = 'f'; wrap.style.cssText = 'display:grid;gap:8px';
+        const title = document.createElement('span'); title.style.fontWeight = '700'; title.textContent = spec.label; wrap.appendChild(title);
+        if (spec.hint) { const h = document.createElement('span'); h.className = 'hint'; h.textContent = spec.hint; wrap.appendChild(h); }
+        const list = document.createElement('div'); list.className = 'glist'; wrap.appendChild(list);
+        const addBtn = document.createElement('button'); addBtn.type = 'button'; addBtn.className = 'tabbtn'; addBtn.style.justifySelf = 'start'; addBtn.textContent = spec.add || '+ Add';
+        wrap.appendChild(addBtn);
+        const draw = () => {
+          const arr: any[] = get() || []; list.innerHTML = '';
+          arr.forEach((obj, i) => {
+            const box = document.createElement('div'); box.className = 'gbox';
+            const head = document.createElement('div'); head.className = 'gbox-head';
+            const name = document.createElement('b'); name.textContent = `${i + 1}. ${obj[spec.item![0].key] || ''}`;
+            const ctrls = document.createElement('span');
+            const mk = (txt: string, label: string, fn: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.setAttribute('aria-label', label); b.addEventListener('click', fn); ctrls.appendChild(b); };
+            if (i > 0) mk('↑', 'Move up', () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; set(arr); draw(); });
+            if (i < arr.length - 1) mk('↓', 'Move down', () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; set(arr); draw(); });
+            mk('✕', 'Remove', () => { arr.splice(i, 1); set(arr); draw(); });
+            head.append(name, ctrls); box.appendChild(head);
+            spec.item!.forEach((sub) => box.appendChild(fieldEl(sub, () => obj[sub.key!], (v) => { obj[sub.key!] = v; if (sub === spec.item![0]) name.textContent = `${i + 1}. ${v}`; })));
+            list.appendChild(box);
+          });
+        };
+        addBtn.addEventListener('click', () => { const arr = get() || []; arr.push(JSON.parse(JSON.stringify(spec.blank || {}))); set(arr); draw(); });
+        draw();
+        return wrap;
+      }
+      const label = document.createElement('label'); label.className = 'f'; label.htmlFor = id; label.textContent = spec.label;
+      if (spec.hint) { const h = document.createElement('small'); h.textContent = spec.hint; label.appendChild(h); }
+      const multi = spec.type !== 'text';
+      const input = document.createElement(multi ? 'textarea' : 'input') as HTMLInputElement | HTMLTextAreaElement;
+      input.id = id; if (!multi) (input as HTMLInputElement).type = 'text';
+      if (multi) input.style.minHeight = spec.type === 'textarea' ? '110px' : '130px';
+      const v = get();
+      if (spec.type === 'lines') input.value = (v || []).join('\n');
+      else if (spec.type === 'pairs') input.value = (v || []).map((it: any) => it.detail ? `${it.title} | ${it.detail}` : it.title).join('\n');
+      else input.value = v ?? '';
+      input.addEventListener('input', () => {
+        const raw = input.value;
+        if (spec.type === 'lines') set(raw.split('\n').map((l) => l.trim()).filter(Boolean));
+        else if (spec.type === 'pairs') set(raw.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [t, ...d] = l.split('|'); return { title: t.trim(), detail: d.join('|').trim() }; }));
+        else set(raw);
+      });
+      label.appendChild(input);
+      return label;
+    }
+
+    function renderSite() {
+      const form = $('site-form'); form.innerHTML = ''; fid = 0;
+      SPEC.forEach((sec) => {
+        const box = document.createElement('div'); box.className = 'site-sec';
+        const h = document.createElement('h3'); h.textContent = sec.title; box.appendChild(h);
+        sec.fields.forEach((f) => box.appendChild(fieldEl(f, () => getIn(siteData, f.path!), (v) => setIn(siteData, f.path!, v))));
+        form.appendChild(box);
+      });
+    }
+
+    async function openSite() {
+      show('site'); window.scrollTo(0, 0);
+      $('site-form').innerHTML = '<p class="hint">Loading your site…</p>';
+      try {
+        if (DEMO) { siteOriginal = JSON.stringify((window as any).DESK_SITE); }
+        else { const res = await gh(`${cfg.repo.siteFile}?ref=${cfg.repo.branch}`); siteSha = res.sha; siteOriginal = b64decode(res.content); }
+        siteData = JSON.parse(siteOriginal); renderSite();
+      } catch (err: any) { $('site-form').innerHTML = ''; toast(err.message || 'Couldn’t load your site details.'); }
+    }
+    $('edit-site').addEventListener('click', openSite);
+    $('site-back').addEventListener('click', () => show('list'));
+    $('site-reset').addEventListener('click', () => { if (!siteOriginal) return; siteData = JSON.parse(siteOriginal); renderSite(); toast('Back to how it was.'); });
+    $('site-save').addEventListener('click', async () => {
+      if (!siteData) return;
+      if (!siteData.profile?.name?.trim()) { toast('Your name can’t be empty.'); return; }
+      const btn = $<HTMLButtonElement>('site-save'); btn.disabled = true;
+      try {
+        const text = JSON.stringify(siteData, null, 2) + '\n';
+        if (DEMO) { await new Promise((r) => setTimeout(r, 500)); toast('In the preview, saving is switched off. On your real site this would be saved.'); }
+        else {
+          const res = await gh(cfg.repo.siteFile, { method: 'PUT', body: JSON.stringify({ message: 'Update site details', content: b64encode(text), sha: siteSha, branch: cfg.repo.branch }) });
+          siteSha = res.content.sha; siteOriginal = text;
+          toast('Saved ✦ Your site will update in about a minute.', 5000);
+        }
+      } catch (err: any) { toast(err.message); }
+      finally { btn.disabled = false; }
+    });
+
     // ---------- screens ----------
-    function show(which: 'setup' | 'list' | 'editor') {
-      (['setup', 'list', 'editor'] as const).forEach((s) => ($(s).hidden = s !== which));
+    function show(which: 'setup' | 'list' | 'editor' | 'site') {
+      (['setup', 'list', 'editor', 'site'] as const).forEach((s) => ($(s).hidden = s !== which));
       $('logout').hidden = which === 'setup' || DEMO;
     }
     $('new-post').addEventListener('click', () => openEditor(null));

@@ -6,12 +6,14 @@ import Bubbles from '../components/Bubbles.astro';
 import Clothesline from '../components/Clothesline.astro';
 import ProjectCards from '../components/ProjectCards.astro';
 import { getPosts } from '../lib/posts';
-import { SITE } from '../site.config';
+import { SITE, CONTENT } from '../site.config';
+import { fmt } from '../lib/fmt';
 import { u } from '../lib/url';
 import { TOPICS, topicKeys } from '../lib/topics';
 
 const posts = (await getPosts()).slice(0, 6);
-const topics = ['Robotics', 'Embedded systems', 'ESP32', 'Edge AI', 'Industrial automation', 'Sensors', 'Community', 'Lagos'];
+const H = CONTENT.home;
+const topics = H.ticker;
 // Project cards come from posts with "Show this as a project card" switched on. Newest first.
 const projects = (await getPosts()).filter((p) => p.data.card).map((p) => ({
   name: p.data.cardName || p.data.title, year: String(p.data.date.getFullYear()), badge: p.data.badge || '',
@@ -28,13 +30,13 @@ const ticker = [...topics, ...topics];
       <Sparkle class="twinkle pink" style="width:20px;left:56%;top:44%;animation-delay:-.8s" />
       <Sparkle class="twinkle sky" style="width:24px;right:4%;top:66%;animation-delay:-1.5s" />
       <Sparkle class="twinkle white" style="width:16px;left:-6px;top:30%;animation-delay:-.3s" />
-      <p class="kicker"><Sparkle />Mechatronics Engineering · LASUSTECH, Lagos</p>
-      <h1>I build little <em>robots</em> for <span class="hl">big human problems.</span></h1>
-      <p class="lede">I’m Aliyah, a fourth-year Mechatronics Engineering student working where mechanical, electrical and software systems meet: robots, embedded systems and AI. This is my log of everything I build, compete in, learn and organise.</p>
+      <p class="kicker"><Sparkle />{H.kicker}</p>
+      <h1 set:html={fmt(H.headline)} />
+      <p class="lede" set:html={fmt(H.intro)} />
       <div class="actions">
         <a class="btn" href={u('/log/')}>Read the log</a>
         <a class="link" href={u('/about/')}>More about me</a>
-        <span class="note">← start here! ✦</span>
+        {H.startHere && <span class="note">{H.startHere}</span>}
       </div>
     </section>
   </div>
@@ -44,15 +46,13 @@ const ticker = [...topics, ...topics];
   <div class="wrap">
     <section class="section" aria-label="Highlights">
       <div class="stats">
-        <div><Sparkle /><b>3rd</b><span>nationally at the World Robot Olympiad (WRO) Nigeria 2026 with ArchRover</span></div>
-        <div><Sparkle /><b>4.31</b><span>CGPA out of 5 in Mechatronics Engineering at LASUSTECH</span></div>
-        <div><Sparkle /><b>250+</b><span>students reached through robotics and AI workshops as RAIN-INN campus lead</span></div>
+        {H.stats.map((st) => <div><Sparkle /><b>{st.big}</b><span>{st.text}</span></div>)}
       </div>
     </section>
 
     <section class="section" aria-labelledby="proj-h">
       <div class="section-head">
-        <h2 id="proj-h">Things I’ve built <em>✦</em></h2>
+        <h2 id="proj-h">{H.projectsTitle} <em>✦</em></h2>
       </div>
       <ProjectCards projects={projects} />
     </section>
@@ -75,13 +75,14 @@ const ticker = [...topics, ...topics];
         <Bubbles />
         <Sparkle class="twinkle white" style="width:34px;right:6%;top:14%" />
         <Sparkle class="twinkle pink" style="width:22px;right:14%;top:52%;animation-delay:-1s" />
-        <p class="label">Open to internships, collaborations and projects</p>
-        <h2 id="hi-h">Let’s build something.</h2>
+        <p class="label">{H.contactLabel}</p>
+        <h2 id="hi-h">{H.contactHeadline}</h2>
         <span class="email">{SITE.email}</span>
         <div class="actions">
           <a class="btn" href={`mailto:${SITE.email}`}>Email me</a>
           {SITE.linkedin && <a class="link" href={SITE.linkedin} rel="me">LinkedIn</a>}
           {SITE.github && <a class="link" href={SITE.github} rel="me">GitHub</a>}
+          {SITE.instagram && <a class="link" href={SITE.instagram} rel="me">Instagram</a>}
         </div>
       </div>
     </section>
