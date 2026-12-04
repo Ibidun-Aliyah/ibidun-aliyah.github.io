@@ -5,6 +5,7 @@ import { SITE, CONTENT } from '../site.config';
 import { getPosts } from '../lib/posts';
 import { fmt } from '../lib/fmt';
 import { u } from '../lib/url';
+import { hasCV, CV_PATH, CV_FILE } from '../lib/cv';
 const A = CONTENT.about as any;
 const cards = (await getPosts()).filter((p) => p.data.card);
 const PB_COLORS = ['var(--sun)', 'var(--pink)', 'var(--sky)', '#9BE8CF', '#CFC3FF'];
@@ -19,6 +20,8 @@ const PB_COLORS = ['var(--sun)', 'var(--pink)', 'var(--sky)', '#9BE8CF', '#CFC3F
       <p class="lede" set:html={fmt(A.intro)} />
       <div class="actions">
         <a class="btn" href={`mailto:${SITE.email}`}>Email me</a>
+        {hasCV && <a class="btn plain" href={u(CV_PATH)} download={CV_FILE}>Download my CV</a>}
+        {hasCV && <a class="link" href={u(CV_PATH)} target="_blank" rel="noopener">View it</a>}
         {SITE.linkedin && <a class="link" href={SITE.linkedin} rel="me">LinkedIn</a>}
       </div>
     </section>

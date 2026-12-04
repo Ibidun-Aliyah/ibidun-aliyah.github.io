@@ -139,9 +139,32 @@ const cfg = {
     <section class="panel" id="list" hidden>
       <div class="row-actions" style="justify-content:space-between">
         <h2>My posts</h2>
-        <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="edit-site">Edit my site</button><button class="btn" type="button" id="new-post">✦ New post</button></span>
+        <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="open-cv">My CV</button><button class="btn ghost" type="button" id="edit-site">Edit my site</button><button class="btn" type="button" id="new-post">✦ New post</button></span>
       </div>
       <div class="postlist" id="posts"><p class="hint">Loading your posts…</p></div>
+    </section>
+
+    <!-- 2a. My CV -->
+    <section class="panel" id="cv" hidden>
+      <div class="row-actions" style="justify-content:space-between">
+        <h2>My CV</h2>
+        <button class="tabbtn" type="button" id="cv-back">← Back to my posts</button>
+      </div>
+      <p class="hint" style="margin:0;font-size:16px">Upload your CV as a PDF. Anyone visiting your site can view it or download it: there’s a “CV” link in the menu and download buttons on your home and About pages.</p>
+      <div class="ai-panel" style="background:var(--sun-soft)">
+        <b>Before you upload:</b>
+        <span>Everything in it becomes public. Consider taking your phone number off the copy you put here; your email is already on the site.</span>
+      </div>
+      <p id="cv-status" style="margin:0;font-weight:600">Checking for a CV…</p>
+      <div class="row-actions">
+        <button class="btn" type="button" id="cv-upload">Upload a CV (PDF)</button>
+        <a class="link" id="cv-view" href="#" target="_blank" rel="noopener" hidden>View the current one</a>
+        <input type="file" id="cv-file" accept="application/pdf,.pdf" hidden />
+      </div>
+      <div class="row-actions" id="cv-remove-row" hidden>
+        <button class="btn danger" type="button" id="cv-remove">Remove my CV from the site</button>
+        <span class="confirm" id="cv-remove-confirm" hidden>Remove it? <button class="btn danger" type="button" id="cv-remove-yes">Yes, remove</button><button class="tabbtn" type="button" id="cv-remove-no">Keep it</button></span>
+      </div>
     </section>
 
     <!-- 2b. Edit my site -->
@@ -802,9 +825,55 @@ Turn her notes into a well-structured post:
       finally { btn.disabled = false; }
     });
 
+    // ---------- my CV ----------
+    let cvSha = '';
+    const cvUrl = cfg.siteUrl.replace(/\/$/, '') + '/' + cfg.repo.cv.replace(/^public\//, '');
+    function cvState(exists: boolean, note = '') {
+      $('cv-status').textContent = note || (exists ? '✦ Your CV is on the site.' : 'No CV on the site yet.');
+      $('cv-upload').textContent = exists ? 'Replace it with a new PDF' : 'Upload a CV (PDF)';
+      $('cv-view').hidden = !exists; $<HTMLAnchorElement>('cv-view').href = cvUrl;
+      $('cv-remove-row').hidden = !exists; $('cv-remove-confirm').hidden = true; $('cv-remove').hidden = false;
+    }
+    async function openCV() {
+      show('cv'); window.scrollTo(0, 0); $('cv-status').textContent = 'Checking for a CV…';
+      if (DEMO) { cvSha = ''; cvState(false); return; }
+      try {
+        const res = await fetch(API + `${cfg.repo.cv}?ref=${cfg.repo.branch}`, { method: 'GET', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.object+json' } });
+        if (res.status === 404) { cvSha = ''; cvState(false); return; }
+        if (!res.ok) throw new Error(`GitHub said no (error ${res.status}).`);
+        cvSha = (await res.json()).sha; cvState(true);
+      } catch (err: any) { $('cv-status').textContent = err.message; }
+    }
+    function fileToBase64(file: File): Promise<string> {
+      return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).split(',')[1]); r.onerror = reject; r.readAsDataURL(file); });
+    }
+    $('open-cv').addEventListener('click', openCV);
+    $('cv-back').addEventListener('click', () => show('list'));
+    $('cv-upload').addEventListener('click', () => $('cv-file').click());
+    $('cv-file').addEventListener('change', async (e) => {
+      const input = e.target as HTMLInputElement; const file = input.files?.[0]; input.value = ''; if (!file) return;
+      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('Please pick a PDF file.'); return; }
+      if (file.size > 15 * 1024 * 1024) { toast('That PDF is over 15 MB. Try exporting a smaller one.'); return; }
+      const btn = $<HTMLButtonElement>('cv-upload'); btn.disabled = true; $('cv-status').textContent = 'Uploading your CV…';
+      try {
+        if (DEMO) { await new Promise((r) => setTimeout(r, 600)); cvState(true, 'In the preview, uploading is switched off. On your real site your CV would now be up.'); return; }
+        const res = await gh(cfg.repo.cv, { method: 'PUT', body: JSON.stringify({ message: cvSha ? 'Replace CV' : 'Add CV', content: await fileToBase64(file), sha: cvSha || undefined, branch: cfg.repo.branch }) });
+        cvSha = res.content.sha; cvState(true, '✦ Uploaded! It’ll be on your site in about a minute.');
+      } catch (err: any) { $('cv-status').textContent = err.message; }
+      finally { btn.disabled = false; }
+    });
+    $('cv-remove').addEventListener('click', () => { $('cv-remove').hidden = true; $('cv-remove-confirm').hidden = false; });
+    $('cv-remove-no').addEventListener('click', () => { $('cv-remove').hidden = false; $('cv-remove-confirm').hidden = true; });
+    $('cv-remove-yes').addEventListener('click', async () => {
+      try {
+        if (!DEMO) await gh(cfg.repo.cv, { method: 'DELETE', body: JSON.stringify({ message: 'Remove CV', sha: cvSha, branch: cfg.repo.branch }) });
+        cvSha = ''; cvState(false, DEMO ? 'In the preview, removing is switched off.' : 'Removed. The CV buttons will disappear from your site in about a minute.');
+      } catch (err: any) { toast(err.message); }
+    });
+
     // ---------- screens ----------
-    function show(which: 'setup' | 'list' | 'editor' | 'site') {
-      (['setup', 'list', 'editor', 'site'] as const).forEach((s) => ($(s).hidden = s !== which));
+    function show(which: 'setup' | 'list' | 'editor' | 'site' | 'cv') {
+      (['setup', 'list', 'editor', 'site', 'cv'] as const).forEach((s) => ($(s).hidden = s !== which));
       $('logout').hidden = which === 'setup' || DEMO;
     }
     $('new-post').addEventListener('click', () => openEditor(null));

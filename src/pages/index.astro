@@ -9,6 +9,7 @@ import { getPosts } from '../lib/posts';
 import { SITE, CONTENT } from '../site.config';
 import { fmt } from '../lib/fmt';
 import { u } from '../lib/url';
+import { hasCV, CV_PATH, CV_FILE } from '../lib/cv';
 import { TOPICS, topicKeys } from '../lib/topics';
 
 const posts = (await getPosts()).slice(0, 6);
@@ -36,6 +37,7 @@ const ticker = [...topics, ...topics];
       <div class="actions">
         <a class="btn" href={u('/log/')}>Read the log</a>
         <a class="link" href={u('/about/')}>More about me</a>
+        {hasCV && <a class="link" href={u(CV_PATH)} target="_blank" rel="noopener">View my CV</a>}
         {H.startHere && <span class="note">{H.startHere}</span>}
       </div>
     </section>
@@ -80,6 +82,7 @@ const ticker = [...topics, ...topics];
         <span class="email">{SITE.email}</span>
         <div class="actions">
           <a class="btn" href={`mailto:${SITE.email}`}>Email me</a>
+          {hasCV && <a class="btn plain" href={u(CV_PATH)} download={CV_FILE}>Download my CV</a>}
           {SITE.linkedin && <a class="link" href={SITE.linkedin} rel="me">LinkedIn</a>}
           {SITE.github && <a class="link" href={SITE.github} rel="me">GitHub</a>}
           {SITE.instagram && <a class="link" href={SITE.instagram} rel="me">Instagram</a>}

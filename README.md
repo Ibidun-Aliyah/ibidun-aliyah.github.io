@@ -29,6 +29,12 @@ Big photos are shrunk automatically.
 The public site updates about a minute after you press Publish.
 Every post has a **Share on LinkedIn** button at the bottom.
 
+## My CV
+
+On your posting page, tap **My CV** to upload your CV as a PDF (or replace or remove it). Once it's up,
+your site shows a "CV" link in the menu and "View / Download my CV" buttons on the home and About pages.
+Everything in it is public, so consider taking your phone number off the copy you upload.
+
 ## Edit my site
 
 On your posting page, tap **Edit my site** to change any words on your home page and About page:

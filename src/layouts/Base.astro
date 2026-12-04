@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Gear from '../components/Gear.astro';
 import { SITE } from '../site.config';
 import { u } from '../lib/url';
+import { hasCV, CV_PATH } from '../lib/cv';
 
 interface Props {
   title?: string;
@@ -58,6 +59,7 @@ const person = {
           <a href={u('/topics/')} aria-current={isActive('/topics') && !isActive('/topics/fun') ? 'page' : undefined}>Topics</a>
           <a href={u('/topics/fun/')} aria-current={isActive('/topics/fun') ? 'page' : undefined}>For fun</a>
           <a href={u('/about/')} aria-current={isActive('/about') ? 'page' : undefined}>About</a>
+          {hasCV && <a href={u(CV_PATH)} target="_blank" rel="noopener">CV</a>}
           <a href={u('/#say-hi')}>Contact</a>
         </nav>
       </div>
