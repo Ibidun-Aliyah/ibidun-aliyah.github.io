@@ -304,6 +304,7 @@ h1 em, h2 em { font-style: normal; color: var(--pink-ink); }
 .fact { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding-block: 24px; border-bottom: 1px solid var(--rule); }
 @media (max-width: 720px) { .fact { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 .fact > div { display: grid; gap: 14px; }
+.fact > div.pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; align-content: flex-start; }
 .fact p { margin: 0; }
 .fact ul { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; list-style: "✦  "; }
 .fact li::marker { color: var(--pink); }
