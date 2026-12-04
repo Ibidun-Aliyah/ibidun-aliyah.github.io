@@ -154,7 +154,7 @@ h1 em, h2 em { font-style: normal; color: var(--pink-ink); }
 
 /* About page: "Aliyah OS" desktop with folders that open into windows */
 .os {
-  position: relative; overflow: hidden; container-type: inline-size; height: 620px; margin-block: 8px 40px;
+  position: relative; overflow: hidden; container-type: inline-size; height: 470px; max-width: 900px; margin: 8px auto 40px;
   border: 3px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink); font-size: 15px; line-height: 1.5;
   background:
     radial-gradient(circle at 86% 22%, rgba(255,255,255,.9) 0 6%, rgba(255,201,60,.55) 7% 14%, transparent 15%),
@@ -178,11 +178,11 @@ h1 em, h2 em { font-style: normal; color: var(--pink-ink); }
 .os-icon:hover svg { transform: translateY(-3px) rotate(-3deg); }
 .os-icon:focus { outline: none; }
 .os-icon:focus-visible span, .os-icon.sel span { background: var(--ink); color: #fff; }
-.os-note { position: absolute; z-index: 1; right: 26px; bottom: 28px; width: 230px; padding: 16px 16px 18px; background: var(--sun); transform: rotate(3deg); font-family: var(--hand); font-size: 21px; line-height: 1.2; box-shadow: 0 10px 14px -8px rgba(28,18,51,.45); }
+.os-note { position: absolute; z-index: 1; right: 22px; bottom: 22px; width: 210px; padding: 14px 14px 16px; background: var(--sun); transform: rotate(3deg); font-family: var(--hand); font-size: 21px; line-height: 1.2; box-shadow: 0 10px 14px -8px rgba(28,18,51,.45); }
 .os-note em, .os-note .hl { font-style: normal; background: none; color: var(--ink); }
 .os-note small { display: block; font-size: 16px; margin-top: 6px; }
 @container (max-width: 560px) { .os-note { right: auto; left: 50%; bottom: 22px; width: 78%; transform: translateX(-50%) rotate(2deg); font-size: 19px; } }
-.os-win { position: absolute; z-index: 10; width: min(460px, calc(100% - 24px)); max-height: calc(100% - 54px); display: flex; flex-direction: column; background: var(--card); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 8px 8px 0 rgba(28,18,51,.35); overflow: hidden; animation: os-open .22s cubic-bezier(.3,1.4,.5,1); }
+.os-win { position: absolute; z-index: 10; width: min(420px, calc(100% - 24px)); max-height: calc(100% - 54px); display: flex; flex-direction: column; background: var(--card); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 8px 8px 0 rgba(28,18,51,.35); overflow: hidden; animation: os-open .22s cubic-bezier(.3,1.4,.5,1); }
 @keyframes os-open { from { transform: scale(.85); opacity: 0; } }
 .os-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--wc); border-bottom: 2.5px solid var(--ink); cursor: grab; user-select: none; touch-action: none; }
 .os-bar:active { cursor: grabbing; }

@@ -109,7 +109,7 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
         var w = document.getElementById(id); if (!w) return;
         os.querySelectorAll('.os-icon').forEach(function (b) { b.classList.toggle('sel', b === btn); });
         if (!w.hidden) { front(w); return; }
-        if (!narrow()) { w.style.left = (140 + (count % 6) * 34) + 'px'; w.style.top = (46 + (count % 6) * 28) + 'px'; }
+        if (!narrow()) { w.style.left = (130 + (count % 5) * 30) + 'px'; w.style.top = (44 + (count % 5) * 22) + 'px'; }
         count++; w.hidden = false; front(w);
         var c = w.querySelector('[data-close]'); if (c) c.focus({ preventScroll: true });
       }
