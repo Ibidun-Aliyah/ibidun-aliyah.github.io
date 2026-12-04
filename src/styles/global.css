@@ -152,6 +152,56 @@ h1 em, h2 em { font-style: normal; color: var(--pink-ink); }
 .chip-links a { font-size: 14px; font-weight: 600; text-decoration: none; padding: 5px 13px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); transition: background .15s, transform .15s; }
 .chip-links a:hover { background: var(--sun); transform: rotate(-2deg); }
 
+/* projects as trading cards */
+.cards-hint { justify-self: end; margin-top: -14px; }
+@media (hover: hover) and (pointer: fine) { .cards-hint { display: none; } }
+.tcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 1000px) { .tcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .tcards { grid-template-columns: repeat(4, 74vw); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px 14px 18px; margin-inline: -14px; }
+  .tcards::-webkit-scrollbar { display: none; }
+}
+.tcard { perspective: 1200px; aspect-ratio: 5 / 7; scroll-snap-align: center; min-width: 0; }
+.tcard .inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.4, .5, 1); }
+.tcard.flipped .inner { transform: rotateY(180deg); }
+@media (hover: hover) and (pointer: fine) { .tcard:hover .inner { transform: rotateY(180deg); } }
+.tcard .face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+  border: 2.5px solid var(--ink); border-radius: 22px; box-shadow: 6px 6px 0 var(--ink); padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.tcard .front { background: var(--tone); }
+.tcard .back { background: var(--card); transform: rotateY(180deg); gap: 12px; }
+.tcard.sun { --tone: var(--sun); --tone2: #FFF0BF; } .tcard.sky { --tone: var(--sky); --tone2: #E3F4FF; }
+.tcard.pink { --tone: #FF9FCB; --tone2: var(--pink-soft); } .tcard.mint { --tone: #9BE8CF; --tone2: #E1F9EF; }
+.tcard .top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.tcard .rarity { background: var(--ink); color: var(--sun); padding: 2px 9px; border-radius: 999px; letter-spacing: .04em; }
+.tcard .art { flex: 1; display: grid; place-items: center; background: var(--tone2); border: 2px solid var(--ink); border-radius: 16px; min-height: 0; }
+.tcard .art svg { width: 72%; height: auto; max-height: 100%; overflow: visible; }
+.tcard .art svg * { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.tcard .art .fill { fill: var(--tone); } .tcard .art .fill2 { fill: #fff; } .tcard .art .wheel { fill: var(--ink); }
+.tcard .art .dot { fill: var(--pink); } .tcard .art .shield { fill: var(--sun); } .tcard .art .bubble { fill: #fff; } .tcard .art .air { stroke: var(--blue); }
+.tcard h3 { font-size: clamp(22px, 2.2vw, 27px); line-height: 1.05; }
+.tcard .badge { align-self: flex-start; font-size: 13px; font-weight: 700; background: #fff; border: 1.5px solid var(--ink); padding: 3px 10px; border-radius: 999px; }
+.tcard .back p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--muted); }
+.tcard .tech { display: flex; gap: 6px; flex-wrap: wrap; }
+.tcard .tech span { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--tone2); border: 1.5px solid var(--ink); }
+.tcard .back .btn { margin-top: auto; align-self: flex-start; font-size: 15px; padding: 10px 18px; }
+.tcard .flip { position: absolute; inset: 0; background: none; border: 0; cursor: pointer; border-radius: 20px; }
+.tcard .unflip { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); background: var(--tone2); font: 700 18px var(--body); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .tcard .unflip { display: none; } }
+.tcard .flip:focus-visible, .tcard .unflip:focus-visible { outline: 3px solid var(--pink); outline-offset: -6px; }
+/* holographic shine: rare cards always shimmer, others when hovered */
+.tcard .front::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,.9) 38%, rgba(255,95,168,.8) 45%, rgba(158,216,255,.85) 52%, rgba(255,201,60,.8) 59%, transparent 72%);
+  background-size: 260% 260%; animation: holo 3.2s ease-in-out infinite; transition: opacity .3s;
+}
+.tcard.rare .front::after { opacity: 1; }
+.tcard:hover .front::after { opacity: 1; }
+.tcard.rare .front { box-shadow: 6px 6px 0 var(--ink), 0 0 0 4px var(--paper), 0 0 0 6.5px var(--pink); }
+@keyframes holo { 0% { background-position: 100% 100%; } 50% { background-position: 0% 0%; } 100% { background-position: 100% 100%; } }
+
 /* posts as post-its on a washing line */
 .clothesline { display: grid; gap: 18px; }
 .line { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -8px; }

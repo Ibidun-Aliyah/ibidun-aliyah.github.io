@@ -1,0 +1,41 @@
+---
+// Projects as collectible trading cards. Flip on hover (laptop) or tap (phone).
+// `rare: true` gives a card the shiny holographic finish.
+import { u } from '../lib/url';
+const { projects } = Astro.props;
+const ICONS: Record<string, string> = {
+  rover: '<rect x="18" y="38" width="64" height="26" rx="8" class="fill"/><path d="M30 38V28h22l8 10" class="fill2"/><line x1="66" y1="38" x2="74" y2="20"/><circle cx="75" cy="17" r="4" class="dot"/><circle cx="28" cy="70" r="9" class="wheel"/><circle cx="50" cy="70" r="9" class="wheel"/><circle cx="72" cy="70" r="9" class="wheel"/><circle cx="40" cy="31" r="3" class="dot"/>',
+  air: '<path d="M30 72C26 46 46 26 74 24c2 30-16 48-44 48Z" class="fill"/><path d="M30 72C42 56 52 46 64 36"/><path d="M14 40h18c6 0 6-8 0-8M10 52h26c7 0 7 9 0 9M18 84h22c6 0 6-8 0-8" class="air"/>',
+  car: '<path d="M18 60l6-18c2-5 6-8 12-8h28c6 0 10 3 12 8l6 18v12H18Z" class="fill"/><rect x="30" y="40" width="40" height="12" rx="4" class="fill2"/><circle cx="32" cy="72" r="7" class="wheel"/><circle cx="68" cy="72" r="7" class="wheel"/><path d="M50 14l14 6v10c0 9-6 15-14 18-8-3-14-9-14-18V20Z" class="shield"/><path d="M44 30l5 5 8-9"/>',
+  pill: '<g transform="rotate(-35 50 50)"><rect x="20" y="36" width="60" height="28" rx="14" class="fill"/><path d="M50 36h16a14 14 0 0 1 0 28H50Z" class="fill2"/></g><path d="M62 70h22v14l-6-5H62Z" class="bubble"/><path d="M67 75h12"/>',
+};
+---
+<div class="cards-hint note">tap a card to flip it ✦</div>
+<div class="tcards">
+  {projects.map((p: any, i: number) => (
+    <article class={`tcard ${p.tone}${p.rare ? ' rare' : ''}`} data-flip>
+      <div class="inner">
+        <div class="face front">
+          <div class="top"><span>{p.year}</span>{p.rare ? <span class="rarity">✦ Rare</span> : <span>No. {String(i + 1).padStart(2, '0')}</span>}</div>
+          <div class="art"><svg viewBox="0 0 100 100" aria-hidden="true" set:html={ICONS[p.icon]} /></div>
+          <h3>{p.name}</h3>
+          <span class="badge">{p.badge}</span>
+          <button class="flip" type="button" aria-label={`Flip the ${p.name} card to read about it`}></button>
+        </div>
+        <div class="face back">
+          <h3>{p.name}</h3>
+          <p>{p.text}</p>
+          <span class="tech">{p.tech.map((t: string) => <span>{t}</span>)}</span>
+          <a class="btn" href={u(`/log/${p.post}/`)}>Read the story</a>
+          <button class="unflip" type="button" aria-label={`Flip the ${p.name} card back`}>↺</button>
+        </div>
+      </div>
+    </article>
+  ))}
+</div>
+<script is:inline>
+  document.querySelectorAll('[data-flip]').forEach(function (card) {
+    card.querySelector('.flip').addEventListener('click', function () { card.classList.add('flipped'); });
+    card.querySelector('.unflip').addEventListener('click', function () { card.classList.remove('flipped'); });
+  });
+</script>
