@@ -139,7 +139,7 @@ const cfg = {
     <section class="panel" id="list" hidden>
       <div class="row-actions" style="justify-content:space-between">
         <h2>My posts</h2>
-        <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="open-cv">My CV</button><button class="btn ghost" type="button" id="edit-site">Edit my site</button><button class="btn" type="button" id="new-post">✦ New post</button></span>
+        <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="open-cv">My CV &amp; photo</button><button class="btn ghost" type="button" id="edit-site">Edit my site</button><button class="btn" type="button" id="new-post">✦ New post</button></span>
       </div>
       <div class="postlist" id="posts"><p class="hint">Loading your posts…</p></div>
     </section>
@@ -147,7 +147,7 @@ const cfg = {
     <!-- 2a. My CV -->
     <section class="panel" id="cv" hidden>
       <div class="row-actions" style="justify-content:space-between">
-        <h2>My CV</h2>
+        <h2>My CV &amp; photo</h2>
         <button class="tabbtn" type="button" id="cv-back">← Back to my posts</button>
       </div>
       <p class="hint" style="margin:0;font-size:16px">Upload your CV as a PDF. Anyone visiting your site can view it or download it: there’s a “CV” link in the menu and download buttons on your home and About pages.</p>
@@ -164,6 +164,18 @@ const cfg = {
       <div class="row-actions" id="cv-remove-row" hidden>
         <button class="btn danger" type="button" id="cv-remove">Remove my CV from the site</button>
         <span class="confirm" id="cv-remove-confirm" hidden>Remove it? <button class="btn danger" type="button" id="cv-remove-yes">Yes, remove</button><button class="tabbtn" type="button" id="cv-remove-no">Keep it</button></span>
+      </div>
+
+      <div class="site-sec" style="border-top:2px dashed var(--rule);padding-top:22px">
+        <h3>Polaroid photo</h3>
+        <p class="hint" style="margin:0;font-size:16px">The photo taped to the desktop on your About page. A square-ish photo of your face works best. It’s cropped to a square and shrunk automatically. Until you add one, the polaroid shows your smiling sunshine gear.</p>
+        <div class="cover-box">
+          <img id="photo-img" alt="Your polaroid photo" hidden style="width:140px;aspect-ratio:1;object-fit:cover;border-radius:6px;border:2px solid var(--ink)" />
+          <button class="btn" type="button" id="photo-upload">Upload a photo</button>
+          <input type="file" id="photo-file" accept="image/*" hidden />
+        </div>
+        <p id="photo-status" class="hint" style="margin:0"></p>
+        <p class="hint" style="margin:0">Change the caption (“hi, that’s me! ✦”) in Edit my site → About page.</p>
       </div>
     </section>
 
@@ -721,6 +733,10 @@ Turn her notes into a well-structured post:
         { path: ['about', 'skills'], label: 'Skills', type: 'group', add: '+ Add a skill group', blank: { group: 'New group', items: [] },
           item: [{ key: 'group', label: 'Group name', type: 'text' }, { key: 'items', label: 'Skills', type: 'lines', hint: 'One per line.' }] },
         { path: ['about', 'contactLabel'], label: 'Line in the contact box', type: 'text' },
+        { path: ['about', 'desktop', 'now'], label: 'Desktop: “Now” widget', type: 'pairs', hint: 'What you’re up to. One per line, as: Building | Follow Through' },
+        { path: ['about', 'desktop', 'stickers'], label: 'Desktop: stickers', type: 'lines', hint: 'One per line. The first becomes the round gold medal; use “ · ” to put small text under it, like 3rd · WRO Nigeria.' },
+        { path: ['about', 'desktop', 'photoCaption'], label: 'Desktop: photo caption', type: 'text' },
+        { path: ['about', 'desktop', 'trash'], label: 'Desktop: message in the “Failed experiments” bin', type: 'textarea', hint: 'Leave empty to hide the bin.' },
       ] },
       { title: 'Your details', fields: [
         { path: ['profile', 'name'], label: 'Your name', type: 'text', hint: 'Shown at the top of every page.' },
@@ -869,6 +885,42 @@ Turn her notes into a well-structured post:
         if (!DEMO) await gh(cfg.repo.cv, { method: 'DELETE', body: JSON.stringify({ message: 'Remove CV', sha: cvSha, branch: cfg.repo.branch }) });
         cvSha = ''; cvState(false, DEMO ? 'In the preview, removing is switched off.' : 'Removed. The CV buttons will disappear from your site in about a minute.');
       } catch (err: any) { toast(err.message); }
+    });
+
+    // ---------- polaroid photo ----------
+    let photoSha = '';
+    async function loadPhotoState() {
+      const img = $<HTMLImageElement>('photo-img');
+      if (DEMO) { photoSha = ''; img.hidden = true; $('photo-upload').textContent = 'Upload a photo'; return; }
+      try {
+        const res = await fetch(API + `${cfg.repo.photo}?ref=${cfg.repo.branch}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.object+json' } });
+        if (res.status === 404) { photoSha = ''; img.hidden = true; $('photo-upload').textContent = 'Upload a photo'; return; }
+        const j = await res.json(); photoSha = j.sha;
+        img.src = cfg.siteUrl.replace(/\/$/, '') + '/' + cfg.repo.photo.replace(/^public\//, '') + '?v=' + j.sha.slice(0, 7); img.hidden = false;
+        $('photo-upload').textContent = 'Change photo';
+      } catch {}
+    }
+    async function squarePhoto(file: File) {
+      const im = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+      const side = Math.min(im.width, im.height), size = Math.min(800, side);
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      c.getContext('2d')!.drawImage(im, (im.width - side) / 2, (im.height - side) / 2, side, side, 0, 0, size, size);
+      return c.toDataURL('image/jpeg', 0.85);
+    }
+    $('open-cv').addEventListener('click', loadPhotoState);
+    $('photo-upload').addEventListener('click', () => $('photo-file').click());
+    $('photo-file').addEventListener('change', async (e) => {
+      const input = e.target as HTMLInputElement; const file = input.files?.[0]; input.value = ''; if (!file) return;
+      const btn = $<HTMLButtonElement>('photo-upload'); btn.disabled = true; $('photo-status').textContent = 'Uploading your photo…';
+      try {
+        const dataUrl = await squarePhoto(file);
+        const img = $<HTMLImageElement>('photo-img'); img.src = dataUrl; img.hidden = false;
+        if (DEMO) { $('photo-status').textContent = 'In the preview, uploading is switched off.'; return; }
+        const res = await gh(cfg.repo.photo, { method: 'PUT', body: JSON.stringify({ message: photoSha ? 'Change polaroid photo' : 'Add polaroid photo', content: dataUrl.split(',')[1], sha: photoSha || undefined, branch: cfg.repo.branch }) });
+        photoSha = res.content.sha; btn.textContent = 'Change photo';
+        $('photo-status').textContent = '✦ Uploaded! It’ll be on your About page in about a minute.';
+      } catch (err: any) { $('photo-status').textContent = err.message || 'That photo didn’t upload. Try again.'; }
+      finally { btn.disabled = false; }
     });
 
     // ---------- screens ----------

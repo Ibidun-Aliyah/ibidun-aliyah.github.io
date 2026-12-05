@@ -172,6 +172,25 @@
         ]
       }
     ],
-    "contactLabel": "Open to internships, collaborations and projects"
+    "contactLabel": "Open to internships, collaborations and projects",
+    "desktop": {
+      "photoCaption": "hi, that’s me! ✦",
+      "now": [
+        {
+          "title": "Building",
+          "detail": "Follow Through"
+        },
+        {
+          "title": "Learning",
+          "detail": "Embedded systems and robotics fundamentals"
+        }
+      ],
+      "stickers": [
+        "3rd · WRO Nigeria",
+        "4.31 CGPA",
+        "Made in Lagos ✦"
+      ],
+      "trash": "Every failed experiment turned into a lesson, so there’s nothing left in here."
+    }
   }
 }

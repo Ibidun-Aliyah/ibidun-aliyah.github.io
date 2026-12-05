@@ -5,21 +5,29 @@ import { SITE, CONTENT } from '../site.config';
 import { getPosts } from '../lib/posts';
 import { fmt } from '../lib/fmt';
 import { u } from '../lib/url';
-import { hasCV, CV_PATH, CV_FILE } from '../lib/cv';
+import { hasCV, CV_PATH, CV_FILE, hasPhoto, PHOTO_PATH } from '../lib/cv';
+import Gear from '../components/Gear.astro';
+import { formatDate } from '../lib/url';
 const A = CONTENT.about as any;
-const cards = (await getPosts()).filter((p) => p.data.card);
+const allPosts = await getPosts();
+const cards = allPosts.filter((p) => p.data.card);
+const latest = allPosts[0];
+const D = A.desktop || {};
+const stickers: string[] = D.stickers || [];
+const medal = stickers[0]?.split(' · ');
 const TONES = [['var(--sun)', 'var(--sun-soft)'], ['var(--sky)', '#E3F4FF'], ['#FF9FCB', 'var(--pink-soft)'], ['#9BE8CF', '#E1F9EF'], ['#CFC3FF', '#EEE9FF']];
 const PB_COLORS = ['var(--sun)', '#FF9FCB', 'var(--sky)', '#9BE8CF', '#CFC3FF'];
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // Every icon on the desktop and the window it opens.
-type Win = { id: string; name: string; title: string; kind: 'folder' | 'pdf' | 'txt' | 'toolbox' | 'projects'; tone: string[] };
+type Win = { id: string; name: string; title: string; kind: 'folder' | 'pdf' | 'txt' | 'toolbox' | 'projects' | 'trash'; tone: string[] };
 const wins: Win[] = [
   ...A.sections.map((s: any, i: number) => ({ id: `w-${slug(s.label)}`, name: s.label, title: s.label, kind: 'folder' as const, tone: TONES[i % TONES.length] })),
   ...(hasCV ? [{ id: 'w-cv', name: 'My CV.pdf', title: 'My CV.pdf', kind: 'pdf' as const, tone: TONES[2] }] : []),
   ...((A.skills || []).length ? [{ id: 'w-toolbox', name: 'Toolbox', title: 'Toolbox: my skills', kind: 'toolbox' as const, tone: TONES[0] }] : []),
   ...(cards.length ? [{ id: 'w-projects', name: 'Projects', title: 'Projects', kind: 'projects' as const, tone: TONES[2] }] : []),
   { id: 'w-hi', name: 'Say hi.txt', title: 'Say hi.txt', kind: 'txt', tone: TONES[3] },
+  ...(D.trash ? [{ id: 'w-trash', name: 'Failed experiments', title: 'Failed experiments', kind: 'trash' as const, tone: ['#E4E0EC', '#F3F0F7'] }] : []),
 ];
 const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label)}` === id);
 ---
@@ -38,7 +46,7 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
       </div>
     </section>
 
-    <section class="os" aria-label="My desktop: open a folder to read more" data-os>
+    <section class="os" aria-label="My desktop: open a folder to read more" data-os data-name={SITE.name.split(' ')[0]}>
       <div class="os-menubar"><span class="os-logo"><i>✦</i> {SITE.short === 'aliyah' ? 'Aliyah' : SITE.name} OS</span><span class="os-menu">File</span><span class="os-menu">Edit</span><span class="os-menu">View</span><span class="os-clock" data-clock>Lagos</span></div>
 
       <div class="os-icons">
@@ -47,13 +55,33 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
             {w.kind === 'folder' && <svg viewBox="0 0 62 54" aria-hidden="true"><path d="M4 12a4 4 0 0 1 4-4h14l5 5h27a4 4 0 0 1 4 4v29a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" style={`fill:${w.tone[1]}`} class="ln"/><path d="M4 20a4 4 0 0 1 4-4h46a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" style={`fill:${w.tone[0]}`} class="ln"/></svg>}
             {(w.kind === 'pdf' || w.kind === 'txt') && <svg viewBox="0 0 62 54" aria-hidden="true"><path d="M17 3h22l11 11v35a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" style="fill:#fff" class="ln"/><path d="M39 3v11h11" style="fill:none" class="ln"/><rect x="18" y="31" width="28" height="13" rx="3" style={`fill:${w.kind === 'pdf' ? '#FF9FCB' : '#9BE8CF'}`} class="ln"/><text x="32" y="41" text-anchor="middle" font-weight="800" font-size="9" style="fill:#1C1233;font-family:var(--body)">{w.kind === 'pdf' ? 'PDF' : 'TXT'}</text></svg>}
             {w.kind === 'toolbox' && <svg viewBox="0 0 62 54" aria-hidden="true"><rect x="10" y="5" width="42" height="42" rx="11" style="fill:#D9B98C" class="ln"/><circle cx="20" cy="15" r="2" style="fill:#8C6A43"/><circle cx="31" cy="15" r="2" style="fill:#8C6A43"/><circle cx="42" cy="15" r="2" style="fill:#8C6A43"/><path d="M20 15v8M31 15v8M42 15v8" style="fill:none" class="ln"/><rect x="15" y="23" width="11" height="9" rx="2" style="fill:var(--sun)" class="ln"/><rect x="27" y="23" width="9" height="9" rx="2" style="fill:#FF9FCB" class="ln"/><rect x="37" y="23" width="10" height="9" rx="2" style="fill:var(--sky)" class="ln"/></svg>}
+            {w.kind === 'trash' && <svg viewBox="0 0 62 54" aria-hidden="true"><path d="M16 14h30l-3 34a3 3 0 0 1-3 3H22a3 3 0 0 1-3-3z" style="fill:#E4E0EC" class="ln"/><path d="M12 14h38M25 14v-5h12v5M25 22v22M31 22v22M37 22v22" style="fill:none" class="ln"/></svg>}
             {w.kind === 'projects' && <svg viewBox="0 0 62 54" aria-hidden="true"><rect x="10" y="5" width="42" height="42" rx="11" style="fill:var(--pink)" class="ln"/><path d="M31 12c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" style="fill:#fff" class="ln"/><path d="M41 40l7 7" style="fill:none" class="ln"/></svg>}
             <span>{w.name}</span>
           </button>
         ))}
       </div>
 
-      <div class="os-note"><span set:html={fmt(A.headline)} /> ✦<small>tap a folder to look around</small></div>
+      <div class="os-widgets">
+        <figure class="os-pola">
+          {hasPhoto ? <img src={u(PHOTO_PATH)} alt={`Photo of ${SITE.name}`} width="300" height="300" loading="lazy" /> : <div class="os-pola-ph"><Gear class="sun-gear" teeth={12} face /></div>}
+          <figcaption>{hasPhoto ? (D.photoCaption || 'hi, that’s me! ✦') : 'photo coming soon ✦'}</figcaption>
+        </figure>
+        {D.now?.length > 0 && (
+          <div class="os-now"><p class="os-now-h"><i aria-hidden="true"></i>Now</p>{D.now.map((n: any) => <div><b>{n.title}:</b> {n.detail}</div>)}</div>
+        )}
+        <div class="os-clockw"><div class="os-clockw-t"><span data-clockbig>--:--</span><small>Lagos</small></div><p data-status>Aliyah is probably building something</p></div>
+        {stickers.length > 0 && (
+          <div class="os-stickers" aria-label="Stickers">
+            {medal && <span class="os-stk medal">{medal[0]}{medal[1] && <small>{medal[1]}</small>}</span>}
+            {stickers.slice(1).map((st, i) => <span class={`os-stk ${i % 2 ? 'green' : 'pink'}`}>{st}</span>)}
+          </div>
+        )}
+        {latest && (
+          <a class="os-notif" href={u(`/log/${latest.id}/`)}><i aria-hidden="true">✦</i><span><small>New in my log · {formatDate(latest.data.date)}</small><b>{latest.data.title}</b></span></a>
+        )}
+        <div class="os-note"><span set:html={fmt(A.headline)} /> ✦<small>tap a folder to look around</small></div>
+      </div>
 
       {wins.map((w) => {
         const s = sectionFor(w.id);
@@ -87,6 +115,9 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
                 ))}
                 <div class="os-btns"><a class="btn" href={u('/#proj-h')}>See them as cards ✦</a></div>
               </>)}
+              {w.kind === 'trash' && (
+                <div class="os-trash"><h3>This folder is empty ✦</h3><p>{D.trash}</p></div>
+              )}
               {w.kind === 'txt' && (<>
                 <pre class="os-txt">{`hi! ✦\n\n${A.contactLabel || 'Open to internships, collaborations and projects'}.\n\nemail:    ${SITE.email}${SITE.linkedin ? `\nlinkedin: ${SITE.linkedin.replace(/^https?:\/\/(www\.)?/, '')}` : ''}${SITE.github ? `\ngithub:   ${SITE.github.replace(/^https?:\/\/(www\.)?/, '')}` : ''}\nbased in: Lagos, Nigeria`}</pre>
                 <div class="os-btns"><a class="btn" href={`mailto:${SITE.email}`}>Email me</a>{SITE.linkedin && <a class="btn plain" href={SITE.linkedin} rel="me">LinkedIn</a>}</div>
@@ -103,7 +134,8 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
     (function () {
       var os = document.querySelector('[data-os]'); if (!os) return;
       var z = 20, count = 0;
-      function narrow() { return os.clientWidth <= 560; }
+      function narrow() { return os.clientWidth <= 900; }
+      os.style.setProperty('--icon-cols', Math.ceil(os.querySelectorAll('.os-icon').length / 3));
       function front(w) { w.style.zIndex = ++z; }
       function open(id, btn) {
         var w = document.getElementById(id); if (!w) return;
@@ -136,10 +168,25 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
           bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
         });
       });
-      // On wide screens, start with the first folder (Highlights) open so the desktop isn't empty.
-      if (!narrow()) { var first = os.querySelector('.os-icon[data-open]'); if (first) { var fw = document.getElementById(first.getAttribute('data-open')); var cols = Math.ceil(os.querySelectorAll('.os-icon').length / 3); fw.style.left = Math.min(cols * 114 + 40, os.clientWidth - 480) + 'px'; fw.style.top = '50px'; fw.hidden = false; front(fw); count++; first.classList.add('sel'); } }
       var clock = os.querySelector('[data-clock]');
-      function tick() { try { clock.textContent = 'Lagos ' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit' }).format(new Date()); } catch (e) {} }
+      var big = os.querySelector('[data-clockbig]'), status = os.querySelector('[data-status]');
+      var NAME = os.getAttribute('data-name') || 'Aliyah';
+      function line(h) {
+        if (h < 6) return 'probably asleep… or debugging something at an unholy hour 🤖';
+        if (h < 9) return 'probably on the way to campus, fuelled by ambition';
+        if (h < 16) return 'probably in class or in the lab';
+        if (h < 20) return 'probably building something after class';
+        return 'probably working on a side project (or one of five)';
+      }
+      function tick() {
+        try {
+          var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+          var h = parts.find(function (p) { return p.type === 'hour'; }).value, m = parts.find(function (p) { return p.type === 'minute'; }).value;
+          clock.textContent = 'Lagos ' + h + ':' + m;
+          if (big) big.textContent = h + ':' + m;
+          if (status) status.textContent = NAME + ' is ' + line(+h);
+        } catch (e) {}
+      }
       tick(); setInterval(tick, 20000);
     })();
   </script>

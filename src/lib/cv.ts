@@ -4,3 +4,7 @@ import fs from 'node:fs';
 export const CV_FILE = 'Aliyah-Ibidun-CV.pdf';
 export const CV_PATH = `/cv/${CV_FILE}`;
 export const hasCV = fs.existsSync(`public${CV_PATH}`);
+
+// Your polaroid photo on the About page desktop. Upload it from your posting page.
+export const PHOTO_PATH = '/images/me.jpg';
+export const hasPhoto = fs.existsSync(`public${PHOTO_PATH}`);
