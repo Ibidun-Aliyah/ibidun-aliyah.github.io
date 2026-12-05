@@ -1,0 +1,96 @@
+---
+// "The Periodic Table of Aliyah": you are element 1, then your traits, About sections and skills.
+// Everything comes from Edit my site; symbols are made automatically.
+import { SITE } from '../site.config';
+const { about } = Astro.props;
+const P = about.periodic || {};
+const COLORS = ['var(--sun)', '#FF9FCB', 'var(--sky)', '#9BE8CF', '#CFC3FF', '#F2B43C', '#FFC9A8', '#D4F07A', '#7FE0E0', '#F7B2D9', '#E8D5A8', '#FF9E8A'];
+type El = { sym?: string; name: string; note: string; fam: string };
+const fams: { key: string; name: string; c: string }[] = [];
+const fam = (name: string) => { const key = `f${fams.length}`; fams.push({ key, name, c: COLORS[fams.length % COLORS.length] }); return key; };
+const els: El[] = [{ sym: 'Ai', name: SITE.fullName || SITE.name, note: `${about.intro ?? ''}`.replace(/[*=]/g, ''), fam: 'me' }];
+const seen = new Set<string>();
+if ((P.traits || []).length) { const k = fam('Traits'); for (const t of P.traits) els.push({ name: t.title, note: t.detail || '', fam: k }); }
+for (const sec of about.sections || []) {
+  const k = fam(sec.label); let first = true;
+  for (const it of sec.items || []) {
+    let note = it.detail || '';
+    if (first) { if (sec.text) note += (note ? ' ' : '') + sec.text; if (sec.bullets?.length) note += (note ? ' · ' : '') + sec.bullets.join(' · '); first = false; }
+    const id = it.title.toLowerCase();
+    if (seen.has(id)) { const prev = els.find((e) => e.name.toLowerCase() === id); if (prev && note) prev.note += ' ' + note; continue; }
+    seen.add(id); els.push({ name: it.title, note, fam: k });
+  }
+  if (!sec.items?.length && (sec.text || sec.bullets?.length)) els.push({ name: sec.label, note: [sec.text, ...(sec.bullets || [])].filter(Boolean).join(' · '), fam: k });
+}
+for (const g of about.skills || []) { const k = fam(g.group); for (const s of g.items) els.push({ name: s, note: `${g.group} skill.`, fam: k }); }
+// automatic two-letter symbols, unique
+const used = new Set(['Ai']);
+for (const e of els) {
+  if (e.sym) continue;
+  const alpha = (w: string) => w.replace(/\+\+/g, 'pp').replace(/[^A-Za-z]/g, '');
+  const acronyms = (e.name.match(/\b[A-Z][A-Z0-9-]{1,}\b/g) || []).map(alpha).filter((w) => w.length > 1);
+  let sym = '';
+  for (const word of [...acronyms, alpha(e.name)]) {
+    const a = word[0]?.toUpperCase(); if (!a) continue;
+    for (const ch of word.slice(1)) { const t = a + ch.toLowerCase(); if (!used.has(t)) { sym = t; break; } }
+    if (sym) break;
+  }
+  if (!sym) { const a = (alpha(e.name)[0] || 'X').toUpperCase(); for (const ch of 'xyzqwkjv') if (!used.has(a + ch)) { sym = a + ch; break; } }
+  used.add(sym); e.sym = sym;
+}
+// classic periodic layout, then extra rows
+const POS: [number, number][] = [[1, 1], [1, 18]];
+for (const r of [2, 3]) for (const c of [1, 2, 13, 14, 15, 16, 17, 18]) POS.push([r, c]);
+for (const r of [4, 5]) for (let c = 1; c <= 18; c++) POS.push([r, c]);
+for (let i = 0; POS.length < els.length; i++) POS.push([7 + Math.floor(i / 15), 3 + (i % 15)]);
+const extraRows = els.length > 54;
+const famOf = (k: string) => fams.find((f) => f.key === k);
+---
+<section class="ptable" aria-labelledby="pt-h" data-pt>
+  <div class="section-head"><h2 id="pt-h">The Periodic Table of {SITE.name.split(' ')[0]} <em>✦</em></h2></div>
+  <p class="pt-intro">Every win, role, skill and trait is an element. Element 1 is me. Tap any element to read about it, or a colour to light up one family.</p>
+  <div class="pt-legend" role="group" aria-label="Show one family">
+    <button type="button" aria-pressed="true" data-f="all" style="--c:#fff">All</button>
+    {fams.map((f) => <button type="button" aria-pressed="false" data-f={f.key} style={`--c:${f.c}`}>{f.name}</button>)}
+  </div>
+  <div class="pt-card pt-card-top" aria-live="polite" data-card></div>
+  <div class="pt-scroll">
+    <div class="pt-grid">
+      {els.map((e, i) => (
+        <button type="button" class={`pt-el${e.fam === 'me' ? ' me' : ''}`} data-i={i} data-f={e.fam}
+          style={`grid-row:${POS[i][0]};grid-column:${POS[i][1]};--c:${e.fam === 'me' ? '' : famOf(e.fam)?.c}`}
+          data-sym={e.sym} data-name={e.name} data-note={e.note} data-fam={e.fam === 'me' ? 'Element 1' : famOf(e.fam)?.name} data-mass={e.fam === 'me' ? (P.mass || '') : ''}>
+          <span class="n">{i + 1}</span><span class="s">{e.sym}</span><span class="nm">{e.name}</span>
+        </button>
+      ))}
+      {extraRows && <span class="pt-extra" style="grid-row:7;grid-column:1 / 3">extras ✦</span>}
+      <span style="grid-row:6;grid-column:1;height:6px" aria-hidden="true"></span>
+      <div class="pt-card pt-card-in" aria-hidden="true" data-card></div>
+    </div>
+  </div>
+  <dl class="sr-only">
+    {els.map((e) => <><dt>{e.name}</dt><dd>{e.note}</dd></>)}
+  </dl>
+</section>
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-pt]'); if (!root) return;
+    var cards = root.querySelectorAll('[data-card]'), els = root.querySelectorAll('.pt-el');
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function show(b) {
+      els.forEach(function (x) { x.classList.toggle('on', x === b); });
+      var bg = b.classList.contains('me') ? 'linear-gradient(135deg,#FFE27A,#FF9FCB)' : b.style.getPropertyValue('--c');
+      var html = '<div class="pt-big" style="background:' + bg + '"><span class="n">' + (+b.dataset.i + 1) + '</span><span class="s">' + esc(b.dataset.sym) + '</span><span class="nm">' + esc(b.dataset.name) + '</span>' + (b.dataset.mass ? '<span class="m">' + esc(b.dataset.mass) + '</span>' : '') + '</div>' +
+        '<div><span class="pt-fam">' + esc(b.dataset.fam) + '</span><h3>' + esc(b.dataset.name) + '</h3><p>' + esc(b.dataset.note) + '</p></div>';
+      cards.forEach(function (c) { c.innerHTML = html; });
+    }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('.pt-el'); if (b) { show(b); return; }
+      var l = e.target.closest('.pt-legend button'); if (!l) return;
+      root.querySelectorAll('.pt-legend button').forEach(function (x) { x.setAttribute('aria-pressed', x === l); });
+      els.forEach(function (el) { el.classList.toggle('dim', l.dataset.f !== 'all' && el.dataset.f !== l.dataset.f && el.dataset.f !== 'me'); });
+    });
+    root.addEventListener('mouseover', function (e) { var b = e.target.closest('.pt-el'); if (b && matchMedia('(hover: hover)').matches) show(b); });
+    show(els[0]);
+  })();
+</script>

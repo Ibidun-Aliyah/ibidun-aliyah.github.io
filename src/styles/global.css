@@ -260,6 +260,36 @@ h1 em, h2 em { font-style: normal; color: var(--pink-ink); }
   .os-note { width: 88%; max-width: 380px; transform: rotate(2deg); }
 }
 
+/* About page: the periodic table */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ptable { display: grid; gap: 14px; margin-block: 8px 40px; padding: clamp(16px, 3vw, 26px); background: var(--card); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink); }
+.pt-intro { margin: -6px 0 0; color: var(--muted); max-width: 70ch; }
+.pt-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.pt-legend button { font: 600 13px var(--body); color: var(--ink); background: var(--c); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.pt-legend button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ink); }
+.pt-scroll { overflow-x: auto; padding: 6px 2px 10px; }
+.pt-grid { display: grid; grid-template-columns: repeat(18, minmax(46px, 1fr)); gap: 4px; min-width: 860px; }
+.pt-el { -webkit-tap-highlight-color: transparent; position: relative; aspect-ratio: 1 / 1.12; display: grid; grid-template-rows: auto 1fr auto; padding: 4px 5px; border: 2px solid var(--ink); border-radius: 6px; background: var(--c); cursor: pointer; text-align: left; font: inherit; color: var(--ink); min-width: 0; transition: transform .15s, opacity .2s; }
+.pt-el:hover, .pt-el:focus-visible, .pt-el.on { transform: translateY(-3px) scale(1.06); z-index: 2; box-shadow: 3px 3px 0 var(--ink); outline: none; }
+.pt-el .n { font: 700 9px ui-monospace, Menlo, monospace; }
+.pt-el .s { font: 800 clamp(15px, 1.6vw, 20px)/1 var(--display); align-self: center; }
+.pt-el .nm { font-size: 8.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-el.me { background: linear-gradient(135deg, #FFE27A, #FF9FCB); }
+.pt-el.dim { opacity: .22; }
+.pt-extra { align-self: center; text-align: right; padding-right: 6px; font: 700 11px ui-monospace, Menlo, monospace; color: var(--muted); }
+.pt-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; }
+.pt-card-in { grid-column: 3 / 13; grid-row: 1 / 4; padding: 4px 12px; }
+.pt-card-top { display: none; }
+@media (max-width: 900px) { .pt-card-in { display: none; } .pt-card-top { display: grid; grid-template-columns: 96px minmax(0, 1fr); } }
+.pt-big { aspect-ratio: 1 / 1.12; border: 3px solid var(--ink); border-radius: 10px; padding: 8px 10px; display: grid; grid-template-rows: auto 1fr auto auto; box-shadow: 4px 4px 0 var(--ink); }
+.pt-big .n { font: 700 13px ui-monospace, Menlo, monospace; }
+.pt-big .s { font: 800 44px/1 var(--display); align-self: center; }
+.pt-big .nm { font-weight: 700; font-size: 12.5px; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pt-big .m { font: 600 11px ui-monospace, Menlo, monospace; }
+.pt-card h3 { margin: 0; font-size: 22px; }
+.pt-fam { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pink-ink); }
+.pt-card p { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
+
 /* skills: a workshop pegboard with tool tags on hooks */
 .pegboard {
   display: grid; gap: 22px; padding: clamp(18px, 3vw, 26px) clamp(14px, 3vw, 22px) 26px; border: 2.5px solid var(--ink); border-radius: 22px; box-shadow: 6px 6px 0 var(--ink);

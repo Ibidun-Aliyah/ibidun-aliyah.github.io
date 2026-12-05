@@ -706,7 +706,7 @@ Turn her notes into a well-structured post:
 
     // ---------- edit my site ----------
     const FMT_HINT = 'Put *stars* around words to make them pink, and ==double equals== around words for the yellow highlighter.';
-    type FieldSpec = { path?: string[]; key?: string; label: string; type: 'text' | 'textarea' | 'lines' | 'pairs' | 'group' | 'toggle'; hint?: string; item?: FieldSpec[]; blank?: any; add?: string };
+    type FieldSpec = { path?: string[]; key?: string; label: string; type: 'text' | 'textarea' | 'lines' | 'pairs' | 'group' | 'toggle' | 'select'; options?: [string, string][]; hint?: string; item?: FieldSpec[]; blank?: any; add?: string };
     const SPEC: { title: string; fields: FieldSpec[] }[] = [
       { title: 'Home page', fields: [
         { path: ['home', 'kicker'], label: 'Small line above your headline', type: 'text' },
@@ -733,6 +733,9 @@ Turn her notes into a well-structured post:
         { path: ['about', 'skills'], label: 'Skills', type: 'group', add: '+ Add a skill group', blank: { group: 'New group', items: [] },
           item: [{ key: 'group', label: 'Group name', type: 'text' }, { key: 'items', label: 'Skills', type: 'lines', hint: 'One per line.' }] },
         { path: ['about', 'contactLabel'], label: 'Line in the contact box', type: 'text' },
+        { path: ['about', 'style'], label: 'About page look', type: 'select', options: [['periodic', 'The Periodic Table of Aliyah'], ['desktop', 'Aliyah OS desktop']], hint: 'Switch any time. Your sections and skills fill whichever look you pick.' },
+        { path: ['about', 'periodic', 'mass'], label: 'Periodic table: your “atomic mass” on element 1', type: 'text', hint: 'Currently your CGPA.' },
+        { path: ['about', 'periodic', 'traits'], label: 'Periodic table: trait elements', type: 'pairs', hint: 'One per line, as: Curiosity | what it means. Your sections and skills become elements automatically.' },
         { path: ['about', 'desktop', 'show', 'photo'], label: 'Desktop: show the polaroid photo', type: 'toggle' },
         { path: ['about', 'desktop', 'show', 'now'], label: 'Desktop: show the “Now” widget', type: 'toggle' },
         { path: ['about', 'desktop', 'show', 'clock'], label: 'Desktop: show the Lagos clock', type: 'toggle' },
@@ -794,6 +797,14 @@ Turn her notes into a well-structured post:
         const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = id; cb.checked = get() !== false;
         cb.addEventListener('change', () => set(cb.checked));
         l.append(cb, document.createTextNode(' ' + spec.label)); return l;
+      }
+      if (spec.type === 'select') {
+        const l = document.createElement('label'); l.className = 'f'; l.htmlFor = id; l.textContent = spec.label;
+        if (spec.hint) { const h = document.createElement('small'); h.textContent = spec.hint; l.appendChild(h); }
+        const sel = document.createElement('select'); sel.id = id;
+        sel.innerHTML = spec.options!.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+        sel.value = get() || spec.options![0][0]; sel.addEventListener('change', () => set(sel.value));
+        l.appendChild(sel); return l;
       }
       const label = document.createElement('label'); label.className = 'f'; label.htmlFor = id; label.textContent = spec.label;
       if (spec.hint) { const h = document.createElement('small'); h.textContent = spec.hint; label.appendChild(h); }

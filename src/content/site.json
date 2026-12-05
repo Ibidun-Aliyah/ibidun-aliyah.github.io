@@ -199,6 +199,32 @@
         "notif": true,
         "trash": true
       }
+    },
+    "style": "periodic",
+    "periodic": {
+      "mass": "4.31",
+      "traits": [
+        {
+          "title": "Curiosity",
+          "detail": "The most abundant element in Aliyah. Found in every project."
+        },
+        {
+          "title": "Resilience",
+          "detail": "Does a lot, doesn’t always win, keeps going anyway."
+        },
+        {
+          "title": "Lagos energy",
+          "detail": "Fast, loud, unstoppable."
+        },
+        {
+          "title": "Sunshine",
+          "detail": "Bubbles and sunshine, as advertised."
+        },
+        {
+          "title": "Failed experiments",
+          "detail": "All converted into lessons."
+        }
+      ]
     }
   }
 }

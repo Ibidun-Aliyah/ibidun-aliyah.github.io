@@ -7,6 +7,7 @@ import { fmt } from '../lib/fmt';
 import { u } from '../lib/url';
 import { hasCV, CV_PATH, CV_FILE, hasPhoto, PHOTO_PATH } from '../lib/cv';
 import Gear from '../components/Gear.astro';
+import PeriodicTable from '../components/PeriodicTable.astro';
 import { formatDate } from '../lib/url';
 const A = CONTENT.about as any;
 const allPosts = await getPosts();
@@ -47,6 +48,8 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
       </div>
     </section>
 
+    {A.style !== 'desktop' && <PeriodicTable about={A} />}
+    {A.style === 'desktop' && <>
     <section class="os" aria-label="My desktop: open a folder to read more" data-os data-name={SITE.name.split(' ')[0]}>
       <div class="os-menubar"><span class="os-logo"><i>✦</i> {SITE.short === 'aliyah' ? 'Aliyah' : SITE.name} OS</span><span class="os-menu">File</span><span class="os-menu">Edit</span><span class="os-menu">View</span><span class="os-clock" data-clock>Lagos</span></div>
 
@@ -128,6 +131,7 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
         );
       })}
     </section>
+    </>}
     <noscript><style>.os .os-win[hidden] { display: flex !important; position: relative !important; margin: 12px; width: auto; }</style></noscript>
   </div>
 
