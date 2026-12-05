@@ -706,7 +706,7 @@ Turn her notes into a well-structured post:
 
     // ---------- edit my site ----------
     const FMT_HINT = 'Put *stars* around words to make them pink, and ==double equals== around words for the yellow highlighter.';
-    type FieldSpec = { path?: string[]; key?: string; label: string; type: 'text' | 'textarea' | 'lines' | 'pairs' | 'group'; hint?: string; item?: FieldSpec[]; blank?: any; add?: string };
+    type FieldSpec = { path?: string[]; key?: string; label: string; type: 'text' | 'textarea' | 'lines' | 'pairs' | 'group' | 'toggle'; hint?: string; item?: FieldSpec[]; blank?: any; add?: string };
     const SPEC: { title: string; fields: FieldSpec[] }[] = [
       { title: 'Home page', fields: [
         { path: ['home', 'kicker'], label: 'Small line above your headline', type: 'text' },
@@ -733,6 +733,12 @@ Turn her notes into a well-structured post:
         { path: ['about', 'skills'], label: 'Skills', type: 'group', add: '+ Add a skill group', blank: { group: 'New group', items: [] },
           item: [{ key: 'group', label: 'Group name', type: 'text' }, { key: 'items', label: 'Skills', type: 'lines', hint: 'One per line.' }] },
         { path: ['about', 'contactLabel'], label: 'Line in the contact box', type: 'text' },
+        { path: ['about', 'desktop', 'show', 'photo'], label: 'Desktop: show the polaroid photo', type: 'toggle' },
+        { path: ['about', 'desktop', 'show', 'now'], label: 'Desktop: show the “Now” widget', type: 'toggle' },
+        { path: ['about', 'desktop', 'show', 'clock'], label: 'Desktop: show the Lagos clock', type: 'toggle' },
+        { path: ['about', 'desktop', 'show', 'stickers'], label: 'Desktop: show the stickers', type: 'toggle' },
+        { path: ['about', 'desktop', 'show', 'notif'], label: 'Desktop: show the “new in my log” pop-up', type: 'toggle' },
+        { path: ['about', 'desktop', 'show', 'trash'], label: 'Desktop: show the “Failed experiments” bin', type: 'toggle' },
         { path: ['about', 'desktop', 'now'], label: 'Desktop: “Now” widget', type: 'pairs', hint: 'What you’re up to. One per line, as: Building | Follow Through' },
         { path: ['about', 'desktop', 'stickers'], label: 'Desktop: stickers', type: 'lines', hint: 'One per line. The first becomes the round gold medal; use “ · ” to put small text under it, like 3rd · WRO Nigeria.' },
         { path: ['about', 'desktop', 'photoCaption'], label: 'Desktop: photo caption', type: 'text' },
@@ -782,6 +788,12 @@ Turn her notes into a well-structured post:
         addBtn.addEventListener('click', () => { const arr = get() || []; arr.push(JSON.parse(JSON.stringify(spec.blank || {}))); set(arr); draw(); });
         draw();
         return wrap;
+      }
+      if (spec.type === 'toggle') {
+        const l = document.createElement('label'); l.className = 'switch'; l.htmlFor = id;
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = id; cb.checked = get() !== false;
+        cb.addEventListener('change', () => set(cb.checked));
+        l.append(cb, document.createTextNode(' ' + spec.label)); return l;
       }
       const label = document.createElement('label'); label.className = 'f'; label.htmlFor = id; label.textContent = spec.label;
       if (spec.hint) { const h = document.createElement('small'); h.textContent = spec.hint; label.appendChild(h); }

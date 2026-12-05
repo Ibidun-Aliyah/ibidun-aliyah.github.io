@@ -13,6 +13,7 @@ const allPosts = await getPosts();
 const cards = allPosts.filter((p) => p.data.card);
 const latest = allPosts[0];
 const D = A.desktop || {};
+const on = (k: string) => (D.show || {})[k] !== false;
 const stickers: string[] = D.stickers || [];
 const medal = stickers[0]?.split(' · ');
 const TONES = [['var(--sun)', 'var(--sun-soft)'], ['var(--sky)', '#E3F4FF'], ['#FF9FCB', 'var(--pink-soft)'], ['#9BE8CF', '#E1F9EF'], ['#CFC3FF', '#EEE9FF']];
@@ -27,7 +28,7 @@ const wins: Win[] = [
   ...((A.skills || []).length ? [{ id: 'w-toolbox', name: 'Toolbox', title: 'Toolbox: my skills', kind: 'toolbox' as const, tone: TONES[0] }] : []),
   ...(cards.length ? [{ id: 'w-projects', name: 'Projects', title: 'Projects', kind: 'projects' as const, tone: TONES[2] }] : []),
   { id: 'w-hi', name: 'Say hi.txt', title: 'Say hi.txt', kind: 'txt', tone: TONES[3] },
-  ...(D.trash ? [{ id: 'w-trash', name: 'Failed experiments', title: 'Failed experiments', kind: 'trash' as const, tone: ['#E4E0EC', '#F3F0F7'] }] : []),
+  ...(D.trash && on('trash') ? [{ id: 'w-trash', name: 'Failed experiments', title: 'Failed experiments', kind: 'trash' as const, tone: ['#E4E0EC', '#F3F0F7'] }] : []),
 ];
 const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label)}` === id);
 ---
@@ -63,21 +64,21 @@ const sectionFor = (id: string) => A.sections.find((s: any) => `w-${slug(s.label
       </div>
 
       <div class="os-widgets">
-        <figure class="os-pola">
+        {on('photo') && <figure class="os-pola">
           {hasPhoto ? <img src={u(PHOTO_PATH)} alt={`Photo of ${SITE.name}`} width="300" height="300" loading="lazy" /> : <div class="os-pola-ph"><Gear class="sun-gear" teeth={12} face /></div>}
           <figcaption>{hasPhoto ? (D.photoCaption || 'hi, that’s me! ✦') : 'photo coming soon ✦'}</figcaption>
-        </figure>
-        {D.now?.length > 0 && (
+        </figure>}
+        {on('now') && D.now?.length > 0 && (
           <div class="os-now"><p class="os-now-h"><i aria-hidden="true"></i>Now</p>{D.now.map((n: any) => <div><b>{n.title}:</b> {n.detail}</div>)}</div>
         )}
-        <div class="os-clockw"><div class="os-clockw-t"><span data-clockbig>--:--</span><small>Lagos</small></div><p data-status>Aliyah is probably building something</p></div>
-        {stickers.length > 0 && (
+        {on('clock') && <div class="os-clockw"><div class="os-clockw-t"><span data-clockbig>--:--</span><small>Lagos</small></div><p data-status>Aliyah is probably building something</p></div>}
+        {on('stickers') && stickers.length > 0 && (
           <div class="os-stickers" aria-label="Stickers">
             {medal && <span class="os-stk medal">{medal[0]}{medal[1] && <small>{medal[1]}</small>}</span>}
             {stickers.slice(1).map((st, i) => <span class={`os-stk ${i % 2 ? 'green' : 'pink'}`}>{st}</span>)}
           </div>
         )}
-        {latest && (
+        {on('notif') && latest && (
           <a class="os-notif" href={u(`/log/${latest.id}/`)}><i aria-hidden="true">✦</i><span><small>New in my log · {formatDate(latest.data.date)}</small><b>{latest.data.title}</b></span></a>
         )}
         <div class="os-note"><span set:html={fmt(A.headline)} /> ✦<small>tap a folder to look around</small></div>

@@ -190,7 +190,15 @@
         "4.31 CGPA",
         "Made in Lagos ✦"
       ],
-      "trash": "Every failed experiment turned into a lesson, so there’s nothing left in here."
+      "trash": "Every failed experiment turned into a lesson, so there’s nothing left in here.",
+      "show": {
+        "photo": true,
+        "now": true,
+        "clock": true,
+        "stickers": true,
+        "notif": true,
+        "trash": true
+      }
     }
   }
 }
